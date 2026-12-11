@@ -48,6 +48,18 @@ platform client directly and give it the UI anchor it needs (the `Activity`, `UI
   [Server Verification](/server-verification).
 </Callout>
 
+## What can this device do?
+
+`capabilities()` answers before you show any passkey UI. It never fails: anything it can't
+determine is reported as unavailable.
+
+```kotlin
+val can = passkeys.capabilities()
+if (can.passkeyPlatformAuthenticator) showCreatePasskeyButton()
+if (can.conditionalGet) startAutofillSignIn()
+if (PasskeyCapabilities.EXTENSION_PRF in can.extensions) offerEndToEndEncryption()
+```
+
 ## Sign-in without a button
 
 Two ways to offer a passkey before the user asks for one. Both are honoured on
@@ -67,6 +79,7 @@ the screen opens and cancel it when the screen closes:
 ```kotlin
 AndroidPasskeyClient(activity).authenticateWithAutofill(usernameView, options)   // Android 15+
 IosPasskeyClient(window).authenticateWithAutofill(options)                       // field content type: username
+WasmJsPasskeyClient().authenticateWithAutofill(options)                          // input autocomplete="username webauthn"
 ```
 
 ## Keeping passkeys in sync (signals)
@@ -158,12 +171,74 @@ if (!webView.enablePasskeys()) { /* WebView too old: offer another sign-in path 
 The page's domain must list the app in its Digital Asset Links. iOS needs no
 equivalent: `WKWebView` supports passkeys for the app's Associated Domains.
 
-## Apple extensions
+## Extensions
 
-On Apple targets the SDK supports WebAuthn extensions, gated by OS version:
+### PRF
 
-- `largeBlob`: iOS 17+ / macOS 14+
-- `prf`: iOS 18+ / macOS 15+
+The PRF extension derives a stable 32-byte secret from a passkey and an input you choose, e.g.
+a key for end-to-end encryption. The same passkey and input always give the same secret.
 
-Unsupported OS versions fail with `PasskeyException.Unsupported` **before** any UI appears.
-Extension outputs are preserved in `rawJson.clientExtensionResults`.
+```kotlin
+passkeys.create(options.withPrf())                     // ask for a PRF-capable passkey
+// response.value.prfEnabled == true when it is
+
+when (val result = passkeys.authenticate(options.withPrf(salt))) {
+    is PasskeyResult.Success -> {
+        val key = result.value.prfOutput?.first          // keep it on the device
+        sendToBackend(result.value.withoutPrfOutput().rawJson)
+    }
+    is PasskeyResult.Failure -> handle(result.error)
+}
+```
+
+<Callout type="warning">
+  `prfOutput` is key material. `withoutPrfOutput()` removes it from a response before you log
+  or send it; `passkeys-ktor` does this for you.
+</Callout>
+
+### Support
+
+- **Apple:** `largeBlob` iOS 17+ / macOS 14+; `prf` iOS 18+ / macOS 15+
+- **Android:** passed to the credential provider
+- **Windows:** `prf`, `largeBlob`, `credProps` where the installed `webauthn.dll` supports them
+- **Linux:** `prf` on security keys with `hmac-secret`; `credProps`
+- **JVM desktop:** `prf` on macOS 15+, and as Windows on Windows
+- **Browser:** what the browser supports
+
+A platform that can't honour a requested extension fails with `PasskeyException.Unsupported`
+**before** any UI appears. Extension outputs are preserved in `rawJson.clientExtensionResults`.
+
+## Talking to your server
+
+`passkeys-ktor` runs each ceremony against `passkeys-server`'s routes (or any server speaking
+the same JSON) in one call:
+
+```kotlin
+val server = PasskeyServer(httpClient, "https://example.com/passkeys")
+
+when (val result = server.signIn(passkeys)) {
+    is PasskeyServerResult.Success -> showHome(result.value.username)
+    is PasskeyServerResult.CeremonyFailure -> if (result.error !is PasskeyException.UserCanceled) showError()
+    is PasskeyServerResult.ServerFailure -> showError(result.message)   // status null: unreachable
+}
+
+server.register(passkeys, username = "ada", passkeyName = "Work laptop")
+```
+
+The `HttpClient` is yours: install the engine and the cookies or auth headers your session
+needs. For AutoFill, run the two halves yourself with `beginSignIn()` and `finishSignIn()`.
+For a "your passkeys" screen, `passkeys()`, `rename()` and `delete()` call the management
+routes for the signed-in user.
+
+## Testing
+
+`passkeys-testing` replaces the platform in unit tests:
+
+```kotlin
+val passkeys = FakePasskeyClient()
+passkeys.authenticateResult = PasskeyResult.Failure(PasskeyException.UserCanceled())
+```
+
+On the JVM, `SoftwarePasskeyClient(origin)` is a working software authenticator. It uses real
+ES256 keys, so your server verifies its responses, and it supports PRF. Use it to test a
+backend end to end without a device.

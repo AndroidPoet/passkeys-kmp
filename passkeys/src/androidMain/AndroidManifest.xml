@@ -1,1 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Lets AndroidPasskeyClient.capabilities() see whether Google Play services
+         (Google Password Manager, hybrid sign-in, security keys) is installed. -->
+    <queries>
+        <package android:name="com.google.android.gms" />
+    </queries>
+</manifest>

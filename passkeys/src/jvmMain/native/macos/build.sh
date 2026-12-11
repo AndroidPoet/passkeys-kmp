@@ -34,7 +34,7 @@ build_arch() {
     echo "=== Building $LIB_NAME ($ARCH) ==="
     swiftc -emit-library -module-name PasskeysNative \
         -target "$TARGET" \
-        -framework AppKit -framework AuthenticationServices \
+        -framework AppKit -framework AuthenticationServices -framework LocalAuthentication \
         -o "$OUT/$LIB_NAME" \
         "$SWIFT_SOURCE" "$BRIDGE_OBJ" \
         -Xlinker -install_name -Xlinker "@rpath/$LIB_NAME" \

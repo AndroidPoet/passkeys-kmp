@@ -17,6 +17,10 @@ internal data class NativeCreationOptions(
     /** The COSE algorithms the server accepts, in preference order; empty means "any". */
     val algorithms: List<Long> get() = pubKeyCredParams.filter { it.type == "public-key" }.map { it.alg }
 
+    /** Whether the server prefers, but does not require, a discoverable credential. */
+    val prefersDiscoverableCredential: Boolean
+        get() = authenticatorSelection?.residentKey == "preferred"
+
     /** Whether the server requires a discoverable (resident) credential. */
     val requiresDiscoverableCredential: Boolean
         get() =
@@ -72,6 +76,7 @@ internal data class NativeCredentialDescriptor(
 internal data class NativeCreationExtensions(
     val largeBlob: NativeLargeBlobCreationInput? = null,
     val prf: NativePrfCreationInput? = null,
+    val credProps: Boolean = false,
 )
 
 @Serializable

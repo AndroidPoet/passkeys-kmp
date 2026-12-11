@@ -209,6 +209,42 @@ class AndroidPasskeyClientTest {
             val failure = assertIs<PasskeyResult.Failure>(result)
             assertIs<PasskeyException.NoCredential>(failure.error)
         }
+
+    @Test
+    fun test_capabilities_securePlayDevice_reportsEverything() =
+        runTest {
+            val client = AndroidPasskeyClient(FakeAndroidCredentialProvider(sdkInt = 35))
+
+            val capabilities = client.capabilities()
+
+            assertEquals(true, capabilities.passkeyPlatformAuthenticator)
+            assertEquals(true, capabilities.conditionalGet)
+            assertEquals(true, capabilities.hybridTransport)
+            assertEquals(setOf("prf", "largeBlob", "credProps"), capabilities.extensions)
+        }
+
+    @Test
+    fun test_capabilities_noScreenLock_reportsNoPlatformAuthenticator() =
+        runTest {
+            val client = AndroidPasskeyClient(FakeAndroidCredentialProvider(isDeviceSecure = false))
+
+            val capabilities = client.capabilities()
+
+            assertEquals(false, capabilities.passkeyPlatformAuthenticator)
+            assertEquals(false, capabilities.userVerifyingPlatformAuthenticator)
+        }
+
+    @Test
+    fun test_capabilities_withoutPlayServices_dependsOnAndroid14Providers() =
+        runTest {
+            val android13 = AndroidPasskeyClient(FakeAndroidCredentialProvider(hasGooglePlayServices = false, sdkInt = 33))
+            val android14 = AndroidPasskeyClient(FakeAndroidCredentialProvider(hasGooglePlayServices = false, sdkInt = 34))
+
+            assertEquals(false, android13.capabilities().passkeyPlatformAuthenticator)
+            assertEquals(true, android14.capabilities().passkeyPlatformAuthenticator)
+            assertEquals(false, android14.capabilities().hybridTransport)
+            assertEquals(false, android14.capabilities().conditionalGet)
+        }
 }
 
 private class FakeAndroidCredentialProvider(
@@ -216,6 +252,9 @@ private class FakeAndroidCredentialProvider(
     private val authenticateResponse: String = "",
     private val createError: Throwable? = null,
     private val authenticateError: Throwable? = null,
+    override val isDeviceSecure: Boolean = true,
+    override val hasGooglePlayServices: Boolean = true,
+    override val sdkInt: Int = 35,
 ) : AndroidCredentialProvider {
     var receivedCreateRequestJson: String = ""
         private set

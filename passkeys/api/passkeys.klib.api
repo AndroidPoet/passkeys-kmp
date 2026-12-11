@@ -10,6 +10,7 @@
 // Library unique name: <passkeys-kmp:passkeys>
 abstract interface io.github.androidpoet.passkeys/PasskeyClient { // io.github.androidpoet.passkeys/PasskeyClient|null[0]
     abstract suspend fun authenticate(io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/PasskeyClient.authenticate|authenticate(io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
+    abstract suspend fun capabilities(): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys/PasskeyClient.capabilities|capabilities(){}[0]
     abstract suspend fun create(io.github.androidpoet.passkeys.models/PasskeyCreationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse> // io.github.androidpoet.passkeys/PasskeyClient.create|create(io.github.androidpoet.passkeys.models.PasskeyCreationOptions){}[0]
     open suspend fun authenticate(kotlin/String): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/PasskeyClient.authenticate|authenticate(kotlin.String){}[0]
     open suspend fun create(kotlin/String): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse> // io.github.androidpoet.passkeys/PasskeyClient.create|create(kotlin.String){}[0]
@@ -133,6 +134,62 @@ final class io.github.androidpoet.passkeys.models/PasskeyCreationResponse { // i
     final fun toString(): kotlin/String // io.github.androidpoet.passkeys.models/PasskeyCreationResponse.toString|toString(){}[0]
 }
 
+final class io.github.androidpoet.passkeys/PasskeyCapabilities { // io.github.androidpoet.passkeys/PasskeyCapabilities|null[0]
+    constructor <init>(kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin.collections/Set<kotlin/String>) // io.github.androidpoet.passkeys/PasskeyCapabilities.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.collections.Set<kotlin.String>){}[0]
+
+    final val conditionalCreate // io.github.androidpoet.passkeys/PasskeyCapabilities.conditionalCreate|{}conditionalCreate[0]
+        final fun <get-conditionalCreate>(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.conditionalCreate.<get-conditionalCreate>|<get-conditionalCreate>(){}[0]
+    final val conditionalGet // io.github.androidpoet.passkeys/PasskeyCapabilities.conditionalGet|{}conditionalGet[0]
+        final fun <get-conditionalGet>(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.conditionalGet.<get-conditionalGet>|<get-conditionalGet>(){}[0]
+    final val extensions // io.github.androidpoet.passkeys/PasskeyCapabilities.extensions|{}extensions[0]
+        final fun <get-extensions>(): kotlin.collections/Set<kotlin/String> // io.github.androidpoet.passkeys/PasskeyCapabilities.extensions.<get-extensions>|<get-extensions>(){}[0]
+    final val hybridTransport // io.github.androidpoet.passkeys/PasskeyCapabilities.hybridTransport|{}hybridTransport[0]
+        final fun <get-hybridTransport>(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.hybridTransport.<get-hybridTransport>|<get-hybridTransport>(){}[0]
+    final val passkeyPlatformAuthenticator // io.github.androidpoet.passkeys/PasskeyCapabilities.passkeyPlatformAuthenticator|{}passkeyPlatformAuthenticator[0]
+        final fun <get-passkeyPlatformAuthenticator>(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.passkeyPlatformAuthenticator.<get-passkeyPlatformAuthenticator>|<get-passkeyPlatformAuthenticator>(){}[0]
+    final val securityKeys // io.github.androidpoet.passkeys/PasskeyCapabilities.securityKeys|{}securityKeys[0]
+        final fun <get-securityKeys>(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.securityKeys.<get-securityKeys>|<get-securityKeys>(){}[0]
+    final val userVerifyingPlatformAuthenticator // io.github.androidpoet.passkeys/PasskeyCapabilities.userVerifyingPlatformAuthenticator|{}userVerifyingPlatformAuthenticator[0]
+        final fun <get-userVerifyingPlatformAuthenticator>(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.userVerifyingPlatformAuthenticator.<get-userVerifyingPlatformAuthenticator>|<get-userVerifyingPlatformAuthenticator>(){}[0]
+
+    final fun component1(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.component6|component6(){}[0]
+    final fun component7(): kotlin.collections/Set<kotlin/String> // io.github.androidpoet.passkeys/PasskeyCapabilities.component7|component7(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin.collections/Set<kotlin/String> = ...): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys/PasskeyCapabilities.copy|copy(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.collections.Set<kotlin.String>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyCapabilities.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys/PasskeyCapabilities.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.androidpoet.passkeys/PasskeyCapabilities.toString|toString(){}[0]
+
+    final object Companion { // io.github.androidpoet.passkeys/PasskeyCapabilities.Companion|null[0]
+        final const val EXTENSION_CRED_PROPS // io.github.androidpoet.passkeys/PasskeyCapabilities.Companion.EXTENSION_CRED_PROPS|{}EXTENSION_CRED_PROPS[0]
+            final fun <get-EXTENSION_CRED_PROPS>(): kotlin/String // io.github.androidpoet.passkeys/PasskeyCapabilities.Companion.EXTENSION_CRED_PROPS.<get-EXTENSION_CRED_PROPS>|<get-EXTENSION_CRED_PROPS>(){}[0]
+        final const val EXTENSION_LARGE_BLOB // io.github.androidpoet.passkeys/PasskeyCapabilities.Companion.EXTENSION_LARGE_BLOB|{}EXTENSION_LARGE_BLOB[0]
+            final fun <get-EXTENSION_LARGE_BLOB>(): kotlin/String // io.github.androidpoet.passkeys/PasskeyCapabilities.Companion.EXTENSION_LARGE_BLOB.<get-EXTENSION_LARGE_BLOB>|<get-EXTENSION_LARGE_BLOB>(){}[0]
+        final const val EXTENSION_PRF // io.github.androidpoet.passkeys/PasskeyCapabilities.Companion.EXTENSION_PRF|{}EXTENSION_PRF[0]
+            final fun <get-EXTENSION_PRF>(): kotlin/String // io.github.androidpoet.passkeys/PasskeyCapabilities.Companion.EXTENSION_PRF.<get-EXTENSION_PRF>|<get-EXTENSION_PRF>(){}[0]
+
+        final val None // io.github.androidpoet.passkeys/PasskeyCapabilities.Companion.None|{}None[0]
+            final fun <get-None>(): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys/PasskeyCapabilities.Companion.None.<get-None>|<get-None>(){}[0]
+    }
+}
+
+final class io.github.androidpoet.passkeys/PasskeyPrfOutput { // io.github.androidpoet.passkeys/PasskeyPrfOutput|null[0]
+    constructor <init>(kotlin/ByteArray, kotlin/ByteArray? = ...) // io.github.androidpoet.passkeys/PasskeyPrfOutput.<init>|<init>(kotlin.ByteArray;kotlin.ByteArray?){}[0]
+
+    final val first // io.github.androidpoet.passkeys/PasskeyPrfOutput.first|{}first[0]
+        final fun <get-first>(): kotlin/ByteArray // io.github.androidpoet.passkeys/PasskeyPrfOutput.first.<get-first>|<get-first>(){}[0]
+    final val second // io.github.androidpoet.passkeys/PasskeyPrfOutput.second|{}second[0]
+        final fun <get-second>(): kotlin/ByteArray? // io.github.androidpoet.passkeys/PasskeyPrfOutput.second.<get-second>|<get-second>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys/PasskeyPrfOutput.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys/PasskeyPrfOutput.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.androidpoet.passkeys/PasskeyPrfOutput.toString|toString(){}[0]
+}
+
 sealed class <#A: out kotlin/Any?> io.github.androidpoet.passkeys/PasskeyResult { // io.github.androidpoet.passkeys/PasskeyResult|null[0]
     final class <#A1: kotlin/Any?> Success : io.github.androidpoet.passkeys/PasskeyResult<#A1> { // io.github.androidpoet.passkeys/PasskeyResult.Success|null[0]
         constructor <init>(#A1) // io.github.androidpoet.passkeys/PasskeyResult.Success.<init>|<init>(1:0){}[0]
@@ -202,6 +259,18 @@ sealed class io.github.androidpoet.passkeys/PasskeyException : kotlin/Exception 
     }
 }
 
+final val io.github.androidpoet.passkeys/prfEnabled // io.github.androidpoet.passkeys/prfEnabled|@io.github.androidpoet.passkeys.models.PasskeyCreationResponse{}prfEnabled[0]
+    final fun (io.github.androidpoet.passkeys.models/PasskeyCreationResponse).<get-prfEnabled>(): kotlin/Boolean? // io.github.androidpoet.passkeys/prfEnabled.<get-prfEnabled>|<get-prfEnabled>@io.github.androidpoet.passkeys.models.PasskeyCreationResponse(){}[0]
+final val io.github.androidpoet.passkeys/prfOutput // io.github.androidpoet.passkeys/prfOutput|@io.github.androidpoet.passkeys.models.PasskeyAuthenticationResponse{}prfOutput[0]
+    final fun (io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse).<get-prfOutput>(): io.github.androidpoet.passkeys/PasskeyPrfOutput? // io.github.androidpoet.passkeys/prfOutput.<get-prfOutput>|<get-prfOutput>@io.github.androidpoet.passkeys.models.PasskeyAuthenticationResponse(){}[0]
+final val io.github.androidpoet.passkeys/prfOutput // io.github.androidpoet.passkeys/prfOutput|@io.github.androidpoet.passkeys.models.PasskeyCreationResponse{}prfOutput[0]
+    final fun (io.github.androidpoet.passkeys.models/PasskeyCreationResponse).<get-prfOutput>(): io.github.androidpoet.passkeys/PasskeyPrfOutput? // io.github.androidpoet.passkeys/prfOutput.<get-prfOutput>|<get-prfOutput>@io.github.androidpoet.passkeys.models.PasskeyCreationResponse(){}[0]
+
+final fun (io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions).io.github.androidpoet.passkeys/withPrf(kotlin/ByteArray, kotlin/ByteArray? = ...): io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions // io.github.androidpoet.passkeys/withPrf|withPrf@io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions(kotlin.ByteArray;kotlin.ByteArray?){}[0]
+final fun (io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse).io.github.androidpoet.passkeys/withoutPrfOutput(): io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse // io.github.androidpoet.passkeys/withoutPrfOutput|withoutPrfOutput@io.github.androidpoet.passkeys.models.PasskeyAuthenticationResponse(){}[0]
+final fun (io.github.androidpoet.passkeys.models/PasskeyCreationOptions).io.github.androidpoet.passkeys/withPrf(kotlin/ByteArray? = ..., kotlin/ByteArray? = ...): io.github.androidpoet.passkeys.models/PasskeyCreationOptions // io.github.androidpoet.passkeys/withPrf|withPrf@io.github.androidpoet.passkeys.models.PasskeyCreationOptions(kotlin.ByteArray?;kotlin.ByteArray?){}[0]
+final fun (io.github.androidpoet.passkeys.models/PasskeyCreationResponse).io.github.androidpoet.passkeys/withoutPrfOutput(): io.github.androidpoet.passkeys.models/PasskeyCreationResponse // io.github.androidpoet.passkeys/withoutPrfOutput|withoutPrfOutput@io.github.androidpoet.passkeys.models.PasskeyCreationResponse(){}[0]
+
 // Targets: [ios]
 final class io.github.androidpoet.passkeys/IosPasskeyClient : io.github.androidpoet.passkeys/PasskeyClient { // io.github.androidpoet.passkeys/IosPasskeyClient|null[0]
     constructor <init>(kotlin/Function0<platform.UIKit/UIWindow>) // io.github.androidpoet.passkeys/IosPasskeyClient.<init>|<init>(kotlin.Function0<platform.UIKit.UIWindow>){}[0]
@@ -210,6 +279,7 @@ final class io.github.androidpoet.passkeys/IosPasskeyClient : io.github.androidp
     final suspend fun authenticate(io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/IosPasskeyClient.authenticate|authenticate(io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
     final suspend fun authenticate(kotlin/String): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/IosPasskeyClient.authenticate|authenticate(kotlin.String){}[0]
     final suspend fun authenticateWithAutofill(io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/IosPasskeyClient.authenticateWithAutofill|authenticateWithAutofill(io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
+    final suspend fun capabilities(): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys/IosPasskeyClient.capabilities|capabilities(){}[0]
     final suspend fun create(io.github.androidpoet.passkeys.models/PasskeyCreationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse> // io.github.androidpoet.passkeys/IosPasskeyClient.create|create(io.github.androidpoet.passkeys.models.PasskeyCreationOptions){}[0]
     final suspend fun create(kotlin/String): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse> // io.github.androidpoet.passkeys/IosPasskeyClient.create|create(kotlin.String){}[0]
 }
@@ -221,8 +291,19 @@ final class io.github.androidpoet.passkeys/MacosPasskeyClient : io.github.androi
 
     final suspend fun authenticate(io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/MacosPasskeyClient.authenticate|authenticate(io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
     final suspend fun authenticate(kotlin/String): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/MacosPasskeyClient.authenticate|authenticate(kotlin.String){}[0]
+    final suspend fun capabilities(): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys/MacosPasskeyClient.capabilities|capabilities(){}[0]
     final suspend fun create(io.github.androidpoet.passkeys.models/PasskeyCreationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse> // io.github.androidpoet.passkeys/MacosPasskeyClient.create|create(io.github.androidpoet.passkeys.models.PasskeyCreationOptions){}[0]
     final suspend fun create(kotlin/String): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse> // io.github.androidpoet.passkeys/MacosPasskeyClient.create|create(kotlin.String){}[0]
+}
+
+// Targets: [linuxX64]
+abstract fun interface io.github.androidpoet.passkeys/SecurityKeyPinPrompt { // io.github.androidpoet.passkeys/SecurityKeyPinPrompt|null[0]
+    abstract suspend fun requestPin(kotlin/Int?, kotlin/Boolean): kotlin/String? // io.github.androidpoet.passkeys/SecurityKeyPinPrompt.requestPin|requestPin(kotlin.Int?;kotlin.Boolean){}[0]
+}
+
+// Targets: [linuxX64]
+abstract fun interface io.github.androidpoet.passkeys/SecurityKeySelector { // io.github.androidpoet.passkeys/SecurityKeySelector|null[0]
+    abstract suspend fun select(kotlin.collections/List<io.github.androidpoet.passkeys/SecurityKey>): io.github.androidpoet.passkeys/SecurityKey? // io.github.androidpoet.passkeys/SecurityKeySelector.select|select(kotlin.collections.List<io.github.androidpoet.passkeys.SecurityKey>){}[0]
 }
 
 // Targets: [linuxX64]
@@ -247,9 +328,10 @@ final class io.github.androidpoet.passkeys/LinuxPasskeyCapabilities { // io.gith
 
 // Targets: [linuxX64]
 final class io.github.androidpoet.passkeys/LinuxPasskeyClient : io.github.androidpoet.passkeys/PasskeyClient { // io.github.androidpoet.passkeys/LinuxPasskeyClient|null[0]
-    constructor <init>(kotlin/String? = ...) // io.github.androidpoet.passkeys/LinuxPasskeyClient.<init>|<init>(kotlin.String?){}[0]
+    constructor <init>(kotlin/String? = ..., io.github.androidpoet.passkeys/SecurityKeyPinPrompt? = ..., io.github.androidpoet.passkeys/SecurityKeySelector = ...) // io.github.androidpoet.passkeys/LinuxPasskeyClient.<init>|<init>(kotlin.String?;io.github.androidpoet.passkeys.SecurityKeyPinPrompt?;io.github.androidpoet.passkeys.SecurityKeySelector){}[0]
 
     final suspend fun authenticate(io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/LinuxPasskeyClient.authenticate|authenticate(io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
+    final suspend fun capabilities(): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys/LinuxPasskeyClient.capabilities|capabilities(){}[0]
     final suspend fun create(io.github.androidpoet.passkeys.models/PasskeyCreationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse> // io.github.androidpoet.passkeys/LinuxPasskeyClient.create|create(io.github.androidpoet.passkeys.models.PasskeyCreationOptions){}[0]
 
     final object Companion { // io.github.androidpoet.passkeys/LinuxPasskeyClient.Companion|null[0]
@@ -258,11 +340,32 @@ final class io.github.androidpoet.passkeys/LinuxPasskeyClient : io.github.androi
     }
 }
 
+// Targets: [linuxX64]
+final class io.github.androidpoet.passkeys/SecurityKey { // io.github.androidpoet.passkeys/SecurityKey|null[0]
+    constructor <init>(kotlin/String, kotlin/String?, kotlin/String?) // io.github.androidpoet.passkeys/SecurityKey.<init>|<init>(kotlin.String;kotlin.String?;kotlin.String?){}[0]
+
+    final val manufacturer // io.github.androidpoet.passkeys/SecurityKey.manufacturer|{}manufacturer[0]
+        final fun <get-manufacturer>(): kotlin/String? // io.github.androidpoet.passkeys/SecurityKey.manufacturer.<get-manufacturer>|<get-manufacturer>(){}[0]
+    final val path // io.github.androidpoet.passkeys/SecurityKey.path|{}path[0]
+        final fun <get-path>(): kotlin/String // io.github.androidpoet.passkeys/SecurityKey.path.<get-path>|<get-path>(){}[0]
+    final val product // io.github.androidpoet.passkeys/SecurityKey.product|{}product[0]
+        final fun <get-product>(): kotlin/String? // io.github.androidpoet.passkeys/SecurityKey.product.<get-product>|<get-product>(){}[0]
+
+    final fun component1(): kotlin/String // io.github.androidpoet.passkeys/SecurityKey.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // io.github.androidpoet.passkeys/SecurityKey.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // io.github.androidpoet.passkeys/SecurityKey.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ...): io.github.androidpoet.passkeys/SecurityKey // io.github.androidpoet.passkeys/SecurityKey.copy|copy(kotlin.String;kotlin.String?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys/SecurityKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys/SecurityKey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.androidpoet.passkeys/SecurityKey.toString|toString(){}[0]
+}
+
 // Targets: [mingwX64]
 final class io.github.androidpoet.passkeys/WindowsPasskeyClient : io.github.androidpoet.passkeys/PasskeyClient { // io.github.androidpoet.passkeys/WindowsPasskeyClient|null[0]
     constructor <init>(kotlin/Long = ..., kotlin/String? = ...) // io.github.androidpoet.passkeys/WindowsPasskeyClient.<init>|<init>(kotlin.Long;kotlin.String?){}[0]
 
     final suspend fun authenticate(io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/WindowsPasskeyClient.authenticate|authenticate(io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
+    final suspend fun capabilities(): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys/WindowsPasskeyClient.capabilities|capabilities(){}[0]
     final suspend fun create(io.github.androidpoet.passkeys.models/PasskeyCreationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse> // io.github.androidpoet.passkeys/WindowsPasskeyClient.create|create(io.github.androidpoet.passkeys.models.PasskeyCreationOptions){}[0]
 }
 
@@ -271,5 +374,16 @@ final class io.github.androidpoet.passkeys/WasmJsPasskeyClient : io.github.andro
     constructor <init>() // io.github.androidpoet.passkeys/WasmJsPasskeyClient.<init>|<init>(){}[0]
 
     final suspend fun authenticate(io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/WasmJsPasskeyClient.authenticate|authenticate(io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
+    final suspend fun authenticateWithAutofill(io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys/WasmJsPasskeyClient.authenticateWithAutofill|authenticateWithAutofill(io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
+    final suspend fun capabilities(): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys/WasmJsPasskeyClient.capabilities|capabilities(){}[0]
     final suspend fun create(io.github.androidpoet.passkeys.models/PasskeyCreationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse> // io.github.androidpoet.passkeys/WasmJsPasskeyClient.create|create(io.github.androidpoet.passkeys.models.PasskeyCreationOptions){}[0]
+}
+
+// Targets: [wasmJs]
+final class io.github.androidpoet.passkeys/WasmJsPasskeySignals : io.github.androidpoet.passkeys/PasskeySignals { // io.github.androidpoet.passkeys/WasmJsPasskeySignals|null[0]
+    constructor <init>() // io.github.androidpoet.passkeys/WasmJsPasskeySignals.<init>|<init>(){}[0]
+
+    final suspend fun allAcceptedCredentials(kotlin/String, kotlin/String, kotlin.collections/List<kotlin/String>): io.github.androidpoet.passkeys/PasskeyResult<kotlin/Unit> // io.github.androidpoet.passkeys/WasmJsPasskeySignals.allAcceptedCredentials|allAcceptedCredentials(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+    final suspend fun currentUserDetails(kotlin/String, kotlin/String, kotlin/String, kotlin/String): io.github.androidpoet.passkeys/PasskeyResult<kotlin/Unit> // io.github.androidpoet.passkeys/WasmJsPasskeySignals.currentUserDetails|currentUserDetails(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+    final suspend fun unknownCredential(kotlin/String, kotlin/String): io.github.androidpoet.passkeys/PasskeyResult<kotlin/Unit> // io.github.androidpoet.passkeys/WasmJsPasskeySignals.unknownCredential|unknownCredential(kotlin.String;kotlin.String){}[0]
 }

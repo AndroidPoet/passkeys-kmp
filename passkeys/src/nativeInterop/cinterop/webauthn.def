@@ -4,6 +4,84 @@ headers = webauthn_kn.h
 # references but its own declarations stay off the Kotlin surface.
 headerFilter = webauthn.h webauthn_kn.h
 
-# webauthn.dll ships with Windows 10 1903+; consumers/test executables link the
-# system import library. The published klib itself is not linked.
-linkerOpts.mingw_x64 = -lwebauthn
+# No import library is linked: the MinGW sysroot Kotlin/Native ships has no
+# libwebauthn.a, and a hard import would stop an app from starting at all on a
+# Windows without webauthn.dll (older than 10 1903). The passkeys_* wrappers
+# below load webauthn.dll from System32 on first use and report "unavailable"
+# (version 0 / E_NOTIMPL) when it or a function is missing.
+---
+static FARPROC passkeys_webauthn_proc(const char* name) {
+    // LoadLibraryExW is reference-counted and idempotent, so a racing first
+    // call at worst loads the module twice and keeps one handle.
+    static HMODULE module = NULL;
+    if (module == NULL) module = LoadLibraryExW(L"webauthn.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    return module == NULL ? NULL : GetProcAddress(module, name);
+}
+
+#define PASSKEYS_WEBAUTHN_FN(name) ((__typeof__(&name)) (void*) passkeys_webauthn_proc(#name))
+
+static inline DWORD passkeys_WebAuthNGetApiVersionNumber(void) {
+    __typeof__(&WebAuthNGetApiVersionNumber) fn = PASSKEYS_WEBAUTHN_FN(WebAuthNGetApiVersionNumber);
+    return fn == NULL ? 0 : fn();
+}
+
+static inline HRESULT passkeys_WebAuthNIsUserVerifyingPlatformAuthenticatorAvailable(BOOL* available) {
+    __typeof__(&WebAuthNIsUserVerifyingPlatformAuthenticatorAvailable) fn =
+        PASSKEYS_WEBAUTHN_FN(WebAuthNIsUserVerifyingPlatformAuthenticatorAvailable);
+    return fn == NULL ? E_NOTIMPL : fn(available);
+}
+
+static inline HRESULT passkeys_WebAuthNAuthenticatorMakeCredential(
+    HWND hWnd,
+    PCWEBAUTHN_RP_ENTITY_INFORMATION rp,
+    PCWEBAUTHN_USER_ENTITY_INFORMATION user,
+    PCWEBAUTHN_COSE_CREDENTIAL_PARAMETERS params,
+    PCWEBAUTHN_CLIENT_DATA clientData,
+    PCWEBAUTHN_AUTHENTICATOR_MAKE_CREDENTIAL_OPTIONS options,
+    PWEBAUTHN_CREDENTIAL_ATTESTATION* attestation) {
+    __typeof__(&WebAuthNAuthenticatorMakeCredential) fn = PASSKEYS_WEBAUTHN_FN(WebAuthNAuthenticatorMakeCredential);
+    if (fn == NULL) {
+        *attestation = NULL;
+        return E_NOTIMPL;
+    }
+    return fn(hWnd, rp, user, params, clientData, options, attestation);
+}
+
+static inline HRESULT passkeys_WebAuthNAuthenticatorGetAssertion(
+    HWND hWnd,
+    LPCWSTR rpId,
+    PCWEBAUTHN_CLIENT_DATA clientData,
+    PCWEBAUTHN_AUTHENTICATOR_GET_ASSERTION_OPTIONS options,
+    PWEBAUTHN_ASSERTION* assertion) {
+    __typeof__(&WebAuthNAuthenticatorGetAssertion) fn = PASSKEYS_WEBAUTHN_FN(WebAuthNAuthenticatorGetAssertion);
+    if (fn == NULL) {
+        *assertion = NULL;
+        return E_NOTIMPL;
+    }
+    return fn(hWnd, rpId, clientData, options, assertion);
+}
+
+static inline void passkeys_WebAuthNFreeCredentialAttestation(PWEBAUTHN_CREDENTIAL_ATTESTATION attestation) {
+    __typeof__(&WebAuthNFreeCredentialAttestation) fn = PASSKEYS_WEBAUTHN_FN(WebAuthNFreeCredentialAttestation);
+    if (fn != NULL) fn(attestation);
+}
+
+static inline void passkeys_WebAuthNFreeAssertion(PWEBAUTHN_ASSERTION assertion) {
+    __typeof__(&WebAuthNFreeAssertion) fn = PASSKEYS_WEBAUTHN_FN(WebAuthNFreeAssertion);
+    if (fn != NULL) fn(assertion);
+}
+
+static inline HRESULT passkeys_WebAuthNGetCancellationId(GUID* cancellationId) {
+    __typeof__(&WebAuthNGetCancellationId) fn = PASSKEYS_WEBAUTHN_FN(WebAuthNGetCancellationId);
+    return fn == NULL ? E_NOTIMPL : fn(cancellationId);
+}
+
+static inline HRESULT passkeys_WebAuthNCancelCurrentOperation(const GUID* cancellationId) {
+    __typeof__(&WebAuthNCancelCurrentOperation) fn = PASSKEYS_WEBAUTHN_FN(WebAuthNCancelCurrentOperation);
+    return fn == NULL ? E_NOTIMPL : fn(cancellationId);
+}
+
+static inline PCWSTR passkeys_WebAuthNGetErrorName(HRESULT hr) {
+    __typeof__(&WebAuthNGetErrorName) fn = PASSKEYS_WEBAUTHN_FN(WebAuthNGetErrorName);
+    return fn == NULL ? NULL : fn(hr);
+}

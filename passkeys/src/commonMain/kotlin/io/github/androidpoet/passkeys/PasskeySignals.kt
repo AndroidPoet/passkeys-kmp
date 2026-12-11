@@ -10,6 +10,7 @@ package io.github.androidpoet.passkeys
  * in the WebAuthn JSON your server already produces.
  *
  * - Android: `AndroidPasskeySignals` (Credential Manager, effective on Android 15+).
+ * - Browser (Wasm): `WasmJsPasskeySignals` (the browser's Signal API).
  * - iOS / macOS 26.2+: the system API is Swift-only, so implement this
  *   interface in a few lines of Swift in your app — see the documentation.
  */

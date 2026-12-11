@@ -1,0 +1,122 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, linuxX64, macosArm64, macosX64, mingwX64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <passkeys-kmp:passkeys-testing>
+final class io.github.androidpoet.passkeys.testing/FakePasskeyClient : io.github.androidpoet.passkeys/PasskeyClient { // io.github.androidpoet.passkeys.testing/FakePasskeyClient|null[0]
+    constructor <init>(io.github.androidpoet.passkeys/PasskeyCapabilities = ...) // io.github.androidpoet.passkeys.testing/FakePasskeyClient.<init>|<init>(io.github.androidpoet.passkeys.PasskeyCapabilities){}[0]
+
+    final val authenticateRequests // io.github.androidpoet.passkeys.testing/FakePasskeyClient.authenticateRequests|{}authenticateRequests[0]
+        final fun <get-authenticateRequests>(): kotlin.collections/List<io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions> // io.github.androidpoet.passkeys.testing/FakePasskeyClient.authenticateRequests.<get-authenticateRequests>|<get-authenticateRequests>(){}[0]
+    final val createRequests // io.github.androidpoet.passkeys.testing/FakePasskeyClient.createRequests|{}createRequests[0]
+        final fun <get-createRequests>(): kotlin.collections/List<io.github.androidpoet.passkeys.models/PasskeyCreationOptions> // io.github.androidpoet.passkeys.testing/FakePasskeyClient.createRequests.<get-createRequests>|<get-createRequests>(){}[0]
+
+    final var authenticateResult // io.github.androidpoet.passkeys.testing/FakePasskeyClient.authenticateResult|{}authenticateResult[0]
+        final fun <get-authenticateResult>(): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse>? // io.github.androidpoet.passkeys.testing/FakePasskeyClient.authenticateResult.<get-authenticateResult>|<get-authenticateResult>(){}[0]
+        final fun <set-authenticateResult>(io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse>?) // io.github.androidpoet.passkeys.testing/FakePasskeyClient.authenticateResult.<set-authenticateResult>|<set-authenticateResult>(io.github.androidpoet.passkeys.PasskeyResult<io.github.androidpoet.passkeys.models.PasskeyAuthenticationResponse>?){}[0]
+    final var capabilities // io.github.androidpoet.passkeys.testing/FakePasskeyClient.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys.testing/FakePasskeyClient.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+        final fun <set-capabilities>(io.github.androidpoet.passkeys/PasskeyCapabilities) // io.github.androidpoet.passkeys.testing/FakePasskeyClient.capabilities.<set-capabilities>|<set-capabilities>(io.github.androidpoet.passkeys.PasskeyCapabilities){}[0]
+    final var capabilitiesRequests // io.github.androidpoet.passkeys.testing/FakePasskeyClient.capabilitiesRequests|{}capabilitiesRequests[0]
+        final fun <get-capabilitiesRequests>(): kotlin/Int // io.github.androidpoet.passkeys.testing/FakePasskeyClient.capabilitiesRequests.<get-capabilitiesRequests>|<get-capabilitiesRequests>(){}[0]
+    final var createResult // io.github.androidpoet.passkeys.testing/FakePasskeyClient.createResult|{}createResult[0]
+        final fun <get-createResult>(): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse>? // io.github.androidpoet.passkeys.testing/FakePasskeyClient.createResult.<get-createResult>|<get-createResult>(){}[0]
+        final fun <set-createResult>(io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse>?) // io.github.androidpoet.passkeys.testing/FakePasskeyClient.createResult.<set-createResult>|<set-createResult>(io.github.androidpoet.passkeys.PasskeyResult<io.github.androidpoet.passkeys.models.PasskeyCreationResponse>?){}[0]
+
+    final fun reset() // io.github.androidpoet.passkeys.testing/FakePasskeyClient.reset|reset(){}[0]
+    final suspend fun authenticate(io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse> // io.github.androidpoet.passkeys.testing/FakePasskeyClient.authenticate|authenticate(io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
+    final suspend fun capabilities(): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys.testing/FakePasskeyClient.capabilities|capabilities(){}[0]
+    final suspend fun create(io.github.androidpoet.passkeys.models/PasskeyCreationOptions): io.github.androidpoet.passkeys/PasskeyResult<io.github.androidpoet.passkeys.models/PasskeyCreationResponse> // io.github.androidpoet.passkeys.testing/FakePasskeyClient.create|create(io.github.androidpoet.passkeys.models.PasskeyCreationOptions){}[0]
+
+    final object Companion { // io.github.androidpoet.passkeys.testing/FakePasskeyClient.Companion|null[0]
+        final val ALL_CAPABILITIES // io.github.androidpoet.passkeys.testing/FakePasskeyClient.Companion.ALL_CAPABILITIES|{}ALL_CAPABILITIES[0]
+            final fun <get-ALL_CAPABILITIES>(): io.github.androidpoet.passkeys/PasskeyCapabilities // io.github.androidpoet.passkeys.testing/FakePasskeyClient.Companion.ALL_CAPABILITIES.<get-ALL_CAPABILITIES>|<get-ALL_CAPABILITIES>(){}[0]
+    }
+}
+
+final class io.github.androidpoet.passkeys.testing/FakePasskeySignals : io.github.androidpoet.passkeys/PasskeySignals { // io.github.androidpoet.passkeys.testing/FakePasskeySignals|null[0]
+    constructor <init>() // io.github.androidpoet.passkeys.testing/FakePasskeySignals.<init>|<init>(){}[0]
+
+    final val signals // io.github.androidpoet.passkeys.testing/FakePasskeySignals.signals|{}signals[0]
+        final fun <get-signals>(): kotlin.collections/List<io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal> // io.github.androidpoet.passkeys.testing/FakePasskeySignals.signals.<get-signals>|<get-signals>(){}[0]
+
+    final var result // io.github.androidpoet.passkeys.testing/FakePasskeySignals.result|{}result[0]
+        final fun <get-result>(): io.github.androidpoet.passkeys/PasskeyResult<kotlin/Unit> // io.github.androidpoet.passkeys.testing/FakePasskeySignals.result.<get-result>|<get-result>(){}[0]
+        final fun <set-result>(io.github.androidpoet.passkeys/PasskeyResult<kotlin/Unit>) // io.github.androidpoet.passkeys.testing/FakePasskeySignals.result.<set-result>|<set-result>(io.github.androidpoet.passkeys.PasskeyResult<kotlin.Unit>){}[0]
+
+    final fun reset() // io.github.androidpoet.passkeys.testing/FakePasskeySignals.reset|reset(){}[0]
+    final suspend fun allAcceptedCredentials(kotlin/String, kotlin/String, kotlin.collections/List<kotlin/String>): io.github.androidpoet.passkeys/PasskeyResult<kotlin/Unit> // io.github.androidpoet.passkeys.testing/FakePasskeySignals.allAcceptedCredentials|allAcceptedCredentials(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+    final suspend fun currentUserDetails(kotlin/String, kotlin/String, kotlin/String, kotlin/String): io.github.androidpoet.passkeys/PasskeyResult<kotlin/Unit> // io.github.androidpoet.passkeys.testing/FakePasskeySignals.currentUserDetails|currentUserDetails(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+    final suspend fun unknownCredential(kotlin/String, kotlin/String): io.github.androidpoet.passkeys/PasskeyResult<kotlin/Unit> // io.github.androidpoet.passkeys.testing/FakePasskeySignals.unknownCredential|unknownCredential(kotlin.String;kotlin.String){}[0]
+
+    sealed class Signal { // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal|null[0]
+        final class AllAcceptedCredentials : io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal { // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials|null[0]
+            constructor <init>(kotlin/String, kotlin/String, kotlin.collections/List<kotlin/String>) // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.<init>|<init>(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+
+            final val acceptedCredentialIds // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.acceptedCredentialIds|{}acceptedCredentialIds[0]
+                final fun <get-acceptedCredentialIds>(): kotlin.collections/List<kotlin/String> // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.acceptedCredentialIds.<get-acceptedCredentialIds>|<get-acceptedCredentialIds>(){}[0]
+            final val rpId // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.rpId|{}rpId[0]
+                final fun <get-rpId>(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.rpId.<get-rpId>|<get-rpId>(){}[0]
+            final val userId // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.userId|{}userId[0]
+                final fun <get-userId>(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.userId.<get-userId>|<get-userId>(){}[0]
+
+            final fun component1(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.component1|component1(){}[0]
+            final fun component2(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.component2|component2(){}[0]
+            final fun component3(): kotlin.collections/List<kotlin/String> // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.component3|component3(){}[0]
+            final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<kotlin/String> = ...): io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.copy|copy(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.AllAcceptedCredentials.toString|toString(){}[0]
+        }
+
+        final class CurrentUserDetails : io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal { // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails|null[0]
+            constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String) // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+
+            final val displayName // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.displayName|{}displayName[0]
+                final fun <get-displayName>(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.displayName.<get-displayName>|<get-displayName>(){}[0]
+            final val name // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.name|{}name[0]
+                final fun <get-name>(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.name.<get-name>|<get-name>(){}[0]
+            final val rpId // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.rpId|{}rpId[0]
+                final fun <get-rpId>(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.rpId.<get-rpId>|<get-rpId>(){}[0]
+            final val userId // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.userId|{}userId[0]
+                final fun <get-userId>(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.userId.<get-userId>|<get-userId>(){}[0]
+
+            final fun component1(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.component1|component1(){}[0]
+            final fun component2(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.component2|component2(){}[0]
+            final fun component3(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.component3|component3(){}[0]
+            final fun component4(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.component4|component4(){}[0]
+            final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.CurrentUserDetails.toString|toString(){}[0]
+        }
+
+        final class UnknownCredential : io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal { // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential|null[0]
+            constructor <init>(kotlin/String, kotlin/String) // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+            final val credentialId // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.credentialId|{}credentialId[0]
+                final fun <get-credentialId>(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.credentialId.<get-credentialId>|<get-credentialId>(){}[0]
+            final val rpId // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.rpId|{}rpId[0]
+                final fun <get-rpId>(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.rpId.<get-rpId>|<get-rpId>(){}[0]
+
+            final fun component1(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.component1|component1(){}[0]
+            final fun component2(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.component2|component2(){}[0]
+            final fun copy(kotlin/String = ..., kotlin/String = ...): io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.copy|copy(kotlin.String;kotlin.String){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeySignals.Signal.UnknownCredential.toString|toString(){}[0]
+        }
+    }
+}
+
+final object io.github.androidpoet.passkeys.testing/FakePasskeyResponses { // io.github.androidpoet.passkeys.testing/FakePasskeyResponses|null[0]
+    final const val CREDENTIAL_ID // io.github.androidpoet.passkeys.testing/FakePasskeyResponses.CREDENTIAL_ID|{}CREDENTIAL_ID[0]
+        final fun <get-CREDENTIAL_ID>(): kotlin/String // io.github.androidpoet.passkeys.testing/FakePasskeyResponses.CREDENTIAL_ID.<get-CREDENTIAL_ID>|<get-CREDENTIAL_ID>(){}[0]
+
+    final fun assertion(kotlin/String, kotlin/String = ...): io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse // io.github.androidpoet.passkeys.testing/FakePasskeyResponses.assertion|assertion(kotlin.String;kotlin.String){}[0]
+    final fun prfOutput(kotlin/ByteArray): kotlin/ByteArray // io.github.androidpoet.passkeys.testing/FakePasskeyResponses.prfOutput|prfOutput(kotlin.ByteArray){}[0]
+    final fun registration(kotlin/String): io.github.androidpoet.passkeys.models/PasskeyCreationResponse // io.github.androidpoet.passkeys.testing/FakePasskeyResponses.registration|registration(kotlin.String){}[0]
+}

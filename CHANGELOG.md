@@ -4,6 +4,78 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.5.0 - 2026-12-11
+
+From "the device ceremony" to the whole passkey feature: a client for your
+server's routes, passkey management, real persistence, a way to ask what a
+device can do, PRF without hand-written JSON, and fakes for your tests. Windows
+Hello now works in Compose Desktop, and Windows and Linux stop ignoring
+extensions.
+
+### Added
+
+- `PasskeyClient.capabilities()`: what this device can do (platform passkeys,
+  user verification, AutoFill, conditional create, hybrid, security keys, and
+  which of `prf` / `largeBlob` / `credProps` it supports). Never fails; an
+  unknown answer is `false`. Android 11+ apps get a `<queries>` entry for
+  Google Play services from the library manifest.
+- Typed PRF: `PasskeyCreationOptions.withPrf()`, `PasskeyAuthenticationOptions.withPrf(first, second)`,
+  `prfEnabled` / `prfOutput` on the responses, and `withoutPrfOutput()` to strip
+  the key material before a response leaves the device.
+- `passkeys-ktor`: `PasskeyServer(httpClient, baseUrl)` runs `register` /
+  `signIn` against `passkeys-server`'s routes (or any server speaking the same
+  JSON), with `begin…` / `finish…` halves for AutoFill, plus `passkeys()`,
+  `rename()` and `delete()`. Results are a `PasskeyServerResult`: success, a
+  ceremony failure, or a server failure with its HTTP status. PRF outputs are
+  never sent.
+- `passkeys-testing`: `FakePasskeyClient` and `FakePasskeySignals` (all
+  targets) for unit tests, and `SoftwarePasskeyClient` (JVM), a software
+  authenticator whose ES256 responses a real WebAuthn server verifies.
+- `passkeys-server`: passkey management. `passkeyManagementRoutes()` (list,
+  rename, delete for the signed-in user), `PasskeyRelyingParty.listPasskeys` /
+  `renamePasskey` / `deletePasskey`, and a passkey name on `finishRegistration`.
+  Stored passkeys now record `name`, `aaguid`, `createdAt` and `lastUsedAt`.
+- `passkeys-server`: `JdbcPasskeyCredentialStore` and `JdbcPasskeyChallengeStore`
+  (plain `java.sql`, no new dependency), with `createTableIfMissing()`. Tested
+  on H2 and its PostgreSQL / MySQL / MariaDB modes, and on SQLite.
+- JVM / Compose Desktop on Windows: `JvmPasskeyClient` drives Windows Hello and
+  security keys through a bundled `PasskeysWindows.dll`, which is the
+  Kotlin/Native `WindowsPasskeyClient` built as a JNI library.
+- JVM / Compose Desktop on macOS: the `prf` extension (macOS 15+).
+- Web: `WasmJsPasskeyClient.authenticateWithAutofill(options)` (conditional
+  mediation) and `WasmJsPasskeySignals`.
+- Linux: PIN entry and key choice. Pass a `SecurityKeyPinPrompt` to
+  `LinuxPasskeyClient` and it asks for the PIN (with retries left) when a key
+  needs one. A `SecurityKeySelector` picks a key when several are attached.
+
+### Fixed
+
+- Windows ignored every extension. It now supports `prf`, `largeBlob` and
+  `credProps` where the installed `webauthn.dll` does, and fails with
+  `Unsupported` where it does not.
+- Windows binaries no longer link `webauthn.dll` at build time. Linking any
+  binary against `WindowsPasskeyClient` failed, because the Kotlin/Native MinGW
+  toolchain ships no `webauthn` import library. The DLL is now loaded on first
+  use.
+- Linux ignored every extension. `prf` now works through `hmac-secret` on keys
+  that support it, `credProps` is reported, and `largeBlob` fails with
+  `Unsupported` instead of being dropped.
+- JVM on macOS ignored extensions, and its "unsupported" errors surfaced as
+  `Unexpected`. `prf` is now supported, `largeBlob` fails with `Unsupported`,
+  and unsupported errors map to `Unsupported`.
+
+### Changed (breaking)
+
+- `PasskeyClient` gained the abstract `capabilities()`. Implement it in your own
+  `PasskeyClient` implementations.
+- `LinuxPasskeyClient`'s constructor gained `pinPrompt` and `keySelector`. Code
+  compiled against 0.4.0 must be recompiled. `LinuxPasskeyClient.capabilities`
+  (the companion property) and `LinuxPasskeyCapabilities` are deprecated in
+  favour of `capabilities()`.
+- `passkeys-server`: `PasskeyCredentialStore` gained `rename` and `delete`, and
+  `recordAssertion` gained a `usedAt` parameter. `finishRegistration` gained an
+  optional `name` (source compatible; recompile).
+
 ## 0.4.0 - 2026-11-19
 
 Brings the Apple clients to parity with what Credential Manager offers on

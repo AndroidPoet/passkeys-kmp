@@ -3,6 +3,7 @@ public final class io/github/androidpoet/passkeys/AndroidPasskeyClient : io/gith
 	public fun authenticate (Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun authenticate (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun authenticateWithAutofill (Landroid/view/View;Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun capabilities (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun create (Lio/github/androidpoet/passkeys/models/PasskeyCreationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun create (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -14,9 +15,41 @@ public final class io/github/androidpoet/passkeys/AndroidPasskeySignals : io/git
 	public fun unknownCredential (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class io/github/androidpoet/passkeys/PasskeyCapabilities {
+	public static final field Companion Lio/github/androidpoet/passkeys/PasskeyCapabilities$Companion;
+	public static final field EXTENSION_CRED_PROPS Ljava/lang/String;
+	public static final field EXTENSION_LARGE_BLOB Ljava/lang/String;
+	public static final field EXTENSION_PRF Ljava/lang/String;
+	public fun <init> (ZZZZZZLjava/util/Set;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7 ()Ljava/util/Set;
+	public final fun copy (ZZZZZZLjava/util/Set;)Lio/github/androidpoet/passkeys/PasskeyCapabilities;
+	public static synthetic fun copy$default (Lio/github/androidpoet/passkeys/PasskeyCapabilities;ZZZZZZLjava/util/Set;ILjava/lang/Object;)Lio/github/androidpoet/passkeys/PasskeyCapabilities;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConditionalCreate ()Z
+	public final fun getConditionalGet ()Z
+	public final fun getExtensions ()Ljava/util/Set;
+	public final fun getHybridTransport ()Z
+	public final fun getPasskeyPlatformAuthenticator ()Z
+	public final fun getSecurityKeys ()Z
+	public final fun getUserVerifyingPlatformAuthenticator ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/androidpoet/passkeys/PasskeyCapabilities$Companion {
+	public final fun getNone ()Lio/github/androidpoet/passkeys/PasskeyCapabilities;
+}
+
 public abstract interface class io/github/androidpoet/passkeys/PasskeyClient {
 	public abstract fun authenticate (Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun authenticate (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun capabilities (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun create (Lio/github/androidpoet/passkeys/models/PasskeyCreationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun create (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -78,6 +111,28 @@ public final class io/github/androidpoet/passkeys/PasskeyException$UserCanceled 
 	public fun <init> ()V
 	public fun <init> (Ljava/lang/Throwable;)V
 	public synthetic fun <init> (Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class io/github/androidpoet/passkeys/PasskeyPrfOutput {
+	public fun <init> ([B[B)V
+	public synthetic fun <init> ([B[BILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFirst ()[B
+	public final fun getSecond ()[B
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/androidpoet/passkeys/PasskeyPrfOutputKt {
+	public static final fun getPrfEnabled (Lio/github/androidpoet/passkeys/models/PasskeyCreationResponse;)Ljava/lang/Boolean;
+	public static final fun getPrfOutput (Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationResponse;)Lio/github/androidpoet/passkeys/PasskeyPrfOutput;
+	public static final fun getPrfOutput (Lio/github/androidpoet/passkeys/models/PasskeyCreationResponse;)Lio/github/androidpoet/passkeys/PasskeyPrfOutput;
+	public static final fun withPrf (Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationOptions;[B[B)Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationOptions;
+	public static final fun withPrf (Lio/github/androidpoet/passkeys/models/PasskeyCreationOptions;[B[B)Lio/github/androidpoet/passkeys/models/PasskeyCreationOptions;
+	public static synthetic fun withPrf$default (Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationOptions;[B[BILjava/lang/Object;)Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationOptions;
+	public static synthetic fun withPrf$default (Lio/github/androidpoet/passkeys/models/PasskeyCreationOptions;[B[BILjava/lang/Object;)Lio/github/androidpoet/passkeys/models/PasskeyCreationOptions;
+	public static final fun withoutPrfOutput (Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationResponse;)Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationResponse;
+	public static final fun withoutPrfOutput (Lio/github/androidpoet/passkeys/models/PasskeyCreationResponse;)Lio/github/androidpoet/passkeys/models/PasskeyCreationResponse;
 }
 
 public abstract class io/github/androidpoet/passkeys/PasskeyResult {

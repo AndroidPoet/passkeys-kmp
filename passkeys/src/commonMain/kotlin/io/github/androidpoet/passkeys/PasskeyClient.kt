@@ -64,4 +64,12 @@ public interface PasskeyClient {
      */
     public suspend fun authenticate(requestJson: String): PasskeyResult<PasskeyAuthenticationResponse> =
         authenticate(PasskeyAuthenticationOptions(requestJson))
+
+    /**
+     * Reports what this device and client can do with passkeys right now —
+     * whether to offer a "Create a passkey" button, autofill sign-in, or an
+     * extension such as PRF. Shows no UI and never fails: anything that cannot
+     * be determined is reported as unavailable.
+     */
+    public suspend fun capabilities(): PasskeyCapabilities
 }

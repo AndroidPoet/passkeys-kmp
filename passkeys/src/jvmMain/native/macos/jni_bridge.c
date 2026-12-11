@@ -16,6 +16,7 @@
 extern char* passkeyCreate(const char* requestJson, int64_t windowHandle);
 extern char* passkeyAuthenticate(const char* requestJson, int64_t windowHandle);
 extern void  passkeyFreeString(char* ptr);
+extern _Bool passkeyUserVerifyingAvailable(void);
 
 static jbyteArray run(JNIEnv* env, jbyteArray requestJson, jlong windowHandle,
                       char* (*fn)(const char*, int64_t)) {
@@ -47,9 +48,16 @@ static jbyteArray JNICALL jni_authenticate(JNIEnv* env, jclass cls, jbyteArray r
     return run(env, requestJson, windowHandle, passkeyAuthenticate);
 }
 
+static jboolean JNICALL jni_user_verifying_available(JNIEnv* env, jclass cls) {
+    (void)env;
+    (void)cls;
+    return passkeyUserVerifyingAvailable() ? JNI_TRUE : JNI_FALSE;
+}
+
 static const JNINativeMethod methods[] = {
-    { "nCreate",       "([BJ)[B", (void*)jni_create },
-    { "nAuthenticate", "([BJ)[B", (void*)jni_authenticate },
+    { "nCreate",                 "([BJ)[B", (void*)jni_create },
+    { "nAuthenticate",           "([BJ)[B", (void*)jni_authenticate },
+    { "nUserVerifyingAvailable", "()Z",     (void*)jni_user_verifying_available },
 };
 
 #define BRIDGE_CLASS "io/github/androidpoet/passkeys/internal/ApplePasskeyNativeBridge"

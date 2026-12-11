@@ -88,6 +88,8 @@ internal object NativeLibraryLoader {
         return when {
             os.contains("mac") || os.contains("darwin") ->
                 if (arch.contains("aarch64") || arch.contains("arm")) "darwin-aarch64" else "darwin-x86-64"
+            // Kotlin/Native builds Windows binaries for x64 only.
+            os.contains("windows") && (arch == "amd64" || arch == "x86_64") -> "windows-x86-64"
             else -> null
         }
     }

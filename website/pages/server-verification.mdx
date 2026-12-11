@@ -54,3 +54,8 @@ On a Kotlin/JVM backend, `io.github.androidpoet:passkeys-server` wraps java-weba
 behind `PasskeyRelyingParty` + `passkeyRoutes(relyingParty, enrollment)`, with expiring
 single-use ceremonies, exact-origin matching, a server-enforced user-verification policy and
 compare-and-set counter updates. See the README's *Server (Relying Party)* section.
+
+For production storage, `JdbcPasskeyCredentialStore` and `JdbcPasskeyChallengeStore` work on
+any JDBC database. `passkeyManagementRoutes(relyingParty, currentUserHandle)` adds list,
+rename and delete routes for a "your passkeys" screen, behind your own session. Each stored
+passkey records its name, AAGUID, creation time and last use.

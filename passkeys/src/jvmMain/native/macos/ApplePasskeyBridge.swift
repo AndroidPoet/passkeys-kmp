@@ -1,12 +1,17 @@
 // ApplePasskeyBridge.swift — native macOS passkey ceremony for the JVM desktop client.
 //
 // Mirrors the Kotlin/Native `ApplePasskeyClient` (appleMain) but is callable from
-// the JVM via JNI. Exposes three plain C functions (see `@_cdecl`) that the
+// the JVM via JNI. Exposes plain C functions (see `@_cdecl`) that the
 // `jni_bridge.c` shim registers as JNI native methods:
 //
 //   char* passkeyCreate(const char* requestJson, int64_t windowHandle)
 //   char* passkeyAuthenticate(const char* requestJson, int64_t windowHandle)
 //   void  passkeyFreeString(char* ptr)
+//   bool  passkeyUserVerifyingAvailable(void)
+//
+// The `prf` extension is supported on macOS 15+ (as in the Kotlin/Native
+// client); any other extension, or `prf` on an older macOS, is refused up
+// front by the Kotlin side rather than silently dropped.
 //
 // Each ceremony function runs the `ASAuthorizationController` flow synchronously
 // (blocks the calling JNI thread on a semaphore while the controller runs on the
@@ -16,7 +21,9 @@
 
 import AppKit
 import AuthenticationServices
+import CryptoKit
 import Foundation
+import LocalAuthentication
 
 // MARK: - Base64URL helpers
 
@@ -51,6 +58,37 @@ private func errorJson(code: String, message: String) -> String {
 
 private func cString(_ string: String) -> UnsafeMutablePointer<CChar> {
     strdup(string)!
+}
+
+// MARK: - PRF extension (macOS 15+)
+
+// The `{first, second?}` PRF input values from WebAuthn JSON.
+private func prfSalts(_ values: Any?) -> (Data, Data?)? {
+    guard let values = values as? [String: Any],
+          let firstStr = values["first"] as? String,
+          let first = base64UrlDecode(firstStr) else { return nil }
+    return (first, (values["second"] as? String).flatMap(base64UrlDecode))
+}
+
+private func symmetricKeyData(_ key: SymmetricKey) -> Data {
+    key.withUnsafeBytes { Data($0) }
+}
+
+@available(macOS 15.0, *)
+private func prfResults(first: SymmetricKey?, second: SymmetricKey?) -> [String: Any]? {
+    guard let first else { return nil }
+    var results: [String: Any] = ["first": base64UrlEncode(symmetricKeyData(first))]
+    if let second { results["second"] = base64UrlEncode(symmetricKeyData(second)) }
+    return results
+}
+
+// MARK: - Capabilities
+
+// Whether the user can authenticate as the device owner (a login password or
+// Touch ID is set up), which macOS passkeys require.
+@_cdecl("passkeyUserVerifyingAvailable")
+public func passkeyUserVerifyingAvailable() -> Bool {
+    LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
 }
 
 // MARK: - Presentation anchor
@@ -174,6 +212,10 @@ public func passkeyCreate(_ requestJson: UnsafePointer<CChar>, _ windowHandle: I
     if !excludeCredentials.isEmpty, #unavailable(macOS 13.5) {
         return cString(errorJson(code: "unsupported", message: "excludeCredentials requires macOS 13.5 or newer"))
     }
+    let prfInput = (root["extensions"] as? [String: Any])?["prf"] as? [String: Any]
+    if prfInput != nil, #unavailable(macOS 15.0) {
+        return cString(errorJson(code: "unsupported", message: "the prf extension requires macOS 15 or newer"))
+    }
 
     let result = runController({
         let provider = ASAuthorizationPlatformPublicKeyCredentialProvider(relyingPartyIdentifier: rpId)
@@ -187,6 +229,13 @@ public func passkeyCreate(_ requestJson: UnsafePointer<CChar>, _ windowHandle: I
         if !excludeCredentials.isEmpty, #available(macOS 13.5, *) {
             request.excludedCredentials = excludeCredentials.map { ASAuthorizationPlatformPublicKeyCredentialDescriptor(credentialID: $0) }
         }
+        if let prfInput, #available(macOS 15.0, *) {
+            if let (first, second) = prfSalts(prfInput["eval"]) {
+                request.prf = .inputValues(.init(saltInput1: first, saltInput2: second))
+            } else {
+                request.prf = .checkForSupport
+            }
+        }
         return request
     }, windowHandle: windowHandle) { authorization in
         guard let credential = authorization.credential as? ASAuthorizationPlatformPublicKeyCredentialRegistration else {
@@ -199,13 +248,19 @@ public func passkeyCreate(_ requestJson: UnsafePointer<CChar>, _ windowHandle: I
         if let attObj = credential.rawAttestationObject {
             response["attestationObject"] = base64UrlEncode(attObj)
         }
+        var extensionResults: [String: Any] = [:]
+        if prfInput != nil, #available(macOS 15.0, *), let prf = credential.prf {
+            var output: [String: Any] = ["enabled": prf.isSupported]
+            if let results = prfResults(first: prf.first, second: prf.second) { output["results"] = results }
+            extensionResults["prf"] = output
+        }
         let payload: [String: Any] = [
             "id": base64UrlEncode(rawId),
             "rawId": base64UrlEncode(rawId),
             "type": "public-key",
             "authenticatorAttachment": "platform",
             "response": response,
-            "clientExtensionResults": [String: Any]()
+            "clientExtensionResults": extensionResults
         ]
         return jsonString(payload)
     }
@@ -229,6 +284,16 @@ public func passkeyAuthenticate(_ requestJson: UnsafePointer<CChar>, _ windowHan
     }
     let userVerification = root["userVerification"] as? String
     let allowCredentials = (root["allowCredentials"] as? [[String: Any]]) ?? []
+    let prfInput = (root["extensions"] as? [String: Any])?["prf"] as? [String: Any]
+    let prfGlobal = prfSalts(prfInput?["eval"])
+    var prfPerCredential: [Data: (Data, Data?)] = [:]
+    for (idStr, values) in (prfInput?["evalByCredential"] as? [String: Any]) ?? [:] {
+        if let id = base64UrlDecode(idStr), let salts = prfSalts(values) { prfPerCredential[id] = salts }
+    }
+    let prfRequested = prfGlobal != nil || !prfPerCredential.isEmpty
+    if prfRequested, #unavailable(macOS 15.0) {
+        return cString(errorJson(code: "unsupported", message: "the prf extension requires macOS 15 or newer"))
+    }
 
     let result = runController({
         let provider = ASAuthorizationPlatformPublicKeyCredentialProvider(relyingPartyIdentifier: rpId)
@@ -238,6 +303,21 @@ public func passkeyAuthenticate(_ requestJson: UnsafePointer<CChar>, _ windowHan
             return ASAuthorizationPlatformPublicKeyCredentialDescriptor(credentialID: id)
         }
         if let userVerification { request.userVerificationPreference = ASAuthorizationPublicKeyCredentialUserVerificationPreference(rawValue: userVerification) }
+        if prfRequested, #available(macOS 15.0, *) {
+            if prfPerCredential.isEmpty, let (first, second) = prfGlobal {
+                request.prf = .inputValues(.init(saltInput1: first, saltInput2: second))
+            } else {
+                var perCredential: [Data: ASAuthorizationPublicKeyCredentialPRFAssertionInput.InputValues] = [:]
+                for (id, salts) in prfPerCredential { perCredential[id] = .init(saltInput1: salts.0, saltInput2: salts.1) }
+                // A credential without its own entry falls back to `eval`.
+                if let (first, second) = prfGlobal {
+                    for entry in request.allowedCredentials where perCredential[entry.credentialID] == nil {
+                        perCredential[entry.credentialID] = .init(saltInput1: first, saltInput2: second)
+                    }
+                }
+                request.prf = .perCredentialInputValues(perCredential)
+            }
+        }
         return request
     }, windowHandle: windowHandle) { authorization in
         guard let credential = authorization.credential as? ASAuthorizationPlatformPublicKeyCredentialAssertion else {
@@ -250,13 +330,18 @@ public func passkeyAuthenticate(_ requestJson: UnsafePointer<CChar>, _ windowHan
             "signature": base64UrlEncode(credential.signature),
             "userHandle": base64UrlEncode(credential.userID)
         ]
+        var extensionResults: [String: Any] = [:]
+        if prfRequested, #available(macOS 15.0, *), let prf = credential.prf,
+           let results = prfResults(first: prf.first, second: prf.second) {
+            extensionResults["prf"] = ["results": results]
+        }
         let payload: [String: Any] = [
             "id": base64UrlEncode(rawId),
             "rawId": base64UrlEncode(rawId),
             "type": "public-key",
             "authenticatorAttachment": "platform",
             "response": response,
-            "clientExtensionResults": [String: Any]()
+            "clientExtensionResults": extensionResults
         ]
         return jsonString(payload)
     }

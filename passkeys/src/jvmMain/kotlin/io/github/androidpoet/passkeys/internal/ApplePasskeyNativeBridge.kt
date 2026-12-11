@@ -16,7 +16,16 @@ package io.github.androidpoet.passkeys.internal
  * resource is missing) so the JVM client can fall back instead of crashing.
  */
 internal object ApplePasskeyNativeBridge {
-    val available: Boolean = NativeLibraryLoader.load("PasskeysNative", ApplePasskeyNativeBridge::class.java)
+    val available: Boolean =
+        System
+            .getProperty("os.name")
+            .orEmpty()
+            .lowercase()
+            .contains("mac") &&
+            NativeLibraryLoader.load("PasskeysNative", ApplePasskeyNativeBridge::class.java)
+
+    /** Whether the user can authenticate as the device owner (login password or Touch ID). */
+    fun userVerifyingAvailable(): Boolean = nUserVerifyingAvailable()
 
     fun create(requestJson: String, windowHandle: Long): String =
         nCreate(requestJson.encodeToByteArray(), windowHandle)?.decodeToString()
@@ -29,4 +38,6 @@ internal object ApplePasskeyNativeBridge {
     @JvmStatic private external fun nCreate(requestJsonUtf8: ByteArray, windowHandle: Long): ByteArray?
 
     @JvmStatic private external fun nAuthenticate(requestJsonUtf8: ByteArray, windowHandle: Long): ByteArray?
+
+    @JvmStatic private external fun nUserVerifyingAvailable(): Boolean
 }

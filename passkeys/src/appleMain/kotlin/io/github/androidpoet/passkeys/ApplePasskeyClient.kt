@@ -32,6 +32,8 @@ import platform.AuthenticationServices.ASAuthorizationWebBrowserPlatformPublicKe
 import platform.AuthenticationServices.ASPresentationAnchor
 import platform.Foundation.NSData
 import platform.Foundation.create
+import platform.LocalAuthentication.LAContext
+import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthentication
 
 private const val COSE_ES256 = -7L
 
@@ -62,6 +64,30 @@ internal class ApplePasskeyClient(
         options: PasskeyAuthenticationOptions,
     ): PasskeyResult<PasskeyAuthenticationResponse> =
         authenticate(options, requestPerformer(options.preferImmediatelyAvailableCredentials))
+
+    // Passkeys need a device passcode (or a Mac login password) behind them;
+    // Touch ID / Face ID alone is not required. This client drives platform
+    // passkeys only, so security keys are not offered here.
+    override suspend fun capabilities(): PasskeyCapabilities {
+        val passkeys = ApplePasskeyPlatform.supportsPasskeys()
+        val userVerifying = canAuthenticateDeviceOwner()
+        return PasskeyCapabilities(
+            passkeyPlatformAuthenticator = passkeys && userVerifying,
+            userVerifyingPlatformAuthenticator = userVerifying,
+            conditionalGet = ApplePasskeyPlatform.supportsAutofill(),
+            conditionalCreate = ApplePasskeyPlatform.supportsConditionalRegistration(),
+            hybridTransport = passkeys,
+            securityKeys = false,
+            extensions =
+                buildSet {
+                    if (ApplePasskeyPlatform.supportsPrf()) add(PasskeyCapabilities.EXTENSION_PRF)
+                    if (ApplePasskeyPlatform.supportsLargeBlob()) add(PasskeyCapabilities.EXTENSION_LARGE_BLOB)
+                },
+        )
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
+    private fun canAuthenticateDeviceOwner(): Boolean = LAContext().canEvaluatePolicy(LAPolicyDeviceOwnerAuthentication, error = null)
 
     /** Runs an assertion ceremony started by [perform] (modal sheet, immediate-only, or AutoFill-assisted). */
     internal suspend fun authenticate(

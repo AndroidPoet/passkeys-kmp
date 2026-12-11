@@ -14,6 +14,8 @@ plugins {
 //   1. a -P flag:        ./gradlew :sample:composeApp:run -PpasskeysSampleRpId=your-domain.com
 //   2. local.properties: passkeysSampleRpId=your-domain.com   (gitignored — keeps your domain private)
 //   3. the built-in defaults below
+// Set passkeysSampleServerUrl (e.g. http://10.0.2.2:8080/passkeys from the Android
+// emulator) to run the ceremonies against :sample:server with real verification.
 val localProperties =
     Properties().apply {
         val file = rootProject.file("local.properties")
@@ -28,6 +30,7 @@ fun sampleSetting(key: String, default: String): Provider<String> =
 
 val passkeysSampleRpId: Provider<String> = sampleSetting("passkeysSampleRpId", "example.com")
 val passkeysSampleBundleId: String = sampleSetting("passkeysSampleBundleId", "com.example.passkeys.sample").get()
+val passkeysSampleServerUrl: Provider<String> = sampleSetting("passkeysSampleServerUrl", "")
 
 // Generates SampleConfig.kt (commonMain) so the rpId is injected at build time
 // rather than hard-coded in tracked source.
@@ -35,7 +38,9 @@ val generateSampleConfig =
     tasks.register("generateSampleConfig") {
         val outputDir = layout.buildDirectory.dir("generated/sampleConfig/kotlin")
         val rpId = passkeysSampleRpId
+        val serverUrl = passkeysSampleServerUrl
         inputs.property("rpId", rpId)
+        inputs.property("serverUrl", serverUrl)
         outputs.dir(outputDir)
         doLast {
             val pkg = outputDir.get().dir("io/github/androidpoet/passkeys/composeapp").asFile
@@ -46,6 +51,7 @@ val generateSampleConfig =
 
                 internal object SampleConfig {
                     const val RP_ID: String = "${rpId.get()}"
+                    const val SERVER_URL: String = "${serverUrl.get()}"
                 }
                 """.trimIndent() + "\n",
             )
@@ -71,6 +77,7 @@ kotlin {
             dependencies {
                 implementation(project(":passkeys"))
                 implementation(project(":passkeys-compose"))
+                implementation(project(":passkeys-ktor"))
                 implementation(compose.runtime)
                 implementation(compose.foundation)
                 implementation(compose.material3)
@@ -83,13 +90,16 @@ kotlin {
             implementation(project(":passkeys-webview"))
             implementation(libs.androidx.activity.compose)
             implementation(libs.kotlinx.coroutines.android)
+            implementation(libs.ktor.client.cio)
         }
         iosMain.dependencies {
             implementation(project(":passkeys-auth-session"))
+            implementation(libs.ktor.client.darwin)
         }
         val desktopMain by getting {
             dependencies {
                 implementation(compose.desktop.currentOs)
+                implementation(libs.ktor.client.cio)
             }
         }
     }

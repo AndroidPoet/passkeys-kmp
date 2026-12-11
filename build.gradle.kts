@@ -15,7 +15,8 @@ plugins {
 }
 
 // Published modules whose public API and coverage we track.
-val publishedModules = listOf("passkeys", "passkeys-compose", "passkeys-server", "passkeys-auth-session", "passkeys-webview")
+val publishedModules =
+    listOf("passkeys", "passkeys-compose", "passkeys-server", "passkeys-auth-session", "passkeys-webview", "passkeys-testing", "passkeys-ktor")
 
 // Validate the binary (ABI) compatibility of every published module so an
 // accidental public-API break is caught in review instead of by consumers.

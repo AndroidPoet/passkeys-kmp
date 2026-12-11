@@ -18,6 +18,15 @@ import io.ktor.server.routing.routing
  * Run with `./gradlew :sample:server:run`, then open http://localhost:8080 in a
  * browser with a platform authenticator and register, then authenticate, a
  * passkey. Credentials live in memory only — they vanish on restart.
+ *
+ * To serve the Compose sample app instead, run with the app's relying party
+ * and origins, and build the app with `passkeysSampleServerUrl`:
+ *
+ * ```
+ * PASSKEYS_RP_ID=your-domain.com \
+ * PASSKEYS_ORIGINS=https://your-domain.com,android:apk-key-hash:<sha256 of the signing cert, base64url> \
+ * ./gradlew :sample:server:run
+ * ```
  */
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: DEFAULT_PORT
@@ -32,9 +41,16 @@ private fun Application.passkeyDemo() {
         PasskeyRelyingParty(
             config =
                 PasskeyServerConfig(
-                    rpId = "localhost",
+                    rpId = System.getenv("PASSKEYS_RP_ID") ?: "localhost",
                     rpName = "passkeys-kmp sample",
-                    origins = setOf("http://localhost:$DEFAULT_PORT"),
+                    origins =
+                        System
+                            .getenv("PASSKEYS_ORIGINS")
+                            ?.split(',')
+                            ?.map(String::trim)
+                            ?.filter(String::isNotEmpty)
+                            ?.toSet()
+                            ?: setOf("http://localhost:$DEFAULT_PORT"),
                 ),
             credentials = credentials,
             challenges = InMemoryPasskeyChallengeStore(),

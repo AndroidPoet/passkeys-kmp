@@ -12,6 +12,8 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
 class PasskeyStorageTest {
+    private val usedAt = Instant.parse("2026-01-01T00:00:00Z")
+
     private fun passkey(id: String, handle: String = "h1", user: String = "alice", count: Long = 0) =
         StoredPasskey(
             credentialId = id,
@@ -50,16 +52,76 @@ class PasskeyStorageTest {
         val store = InMemoryPasskeyCredentialStore()
         store.save(passkey("cred1", count = 1))
 
-        assertTrue(store.recordAssertion("cred1", expectedSignatureCount = 1, signatureCount = 9, backedUp = true))
+        assertTrue(store.recordAssertion("cred1", expectedSignatureCount = 1, signatureCount = 9, backedUp = true, usedAt = usedAt))
         val updated = store.find("cred1", "h1")!!
         assertEquals(9, updated.signatureCount)
         assertTrue(updated.backedUp)
+        assertEquals(usedAt, updated.lastUsedAt)
 
         // Stale expectation (a concurrent assertion already moved the counter) is refused.
-        assertFalse(store.recordAssertion("cred1", expectedSignatureCount = 1, signatureCount = 10, backedUp = false))
+        val later = usedAt.plusSeconds(60)
+        assertFalse(store.recordAssertion("cred1", expectedSignatureCount = 1, signatureCount = 10, backedUp = false, usedAt = later))
         assertEquals(9, store.find("cred1", "h1")?.signatureCount)
+        assertEquals(usedAt, store.find("cred1", "h1")?.lastUsedAt)
         // Unknown credentials are refused too.
-        assertFalse(store.recordAssertion("missing", expectedSignatureCount = 0, signatureCount = 5, backedUp = false))
+        assertFalse(store.recordAssertion("missing", expectedSignatureCount = 0, signatureCount = 5, backedUp = false, usedAt = later))
+    }
+
+    @Test
+    fun credentialStore_renameAndDeleteActOnlyForTheOwner() {
+        val store = InMemoryPasskeyCredentialStore()
+        store.save(passkey("cred1"))
+
+        assertFalse(store.rename("cred1", "someone-else", "Stolen"))
+        assertFalse(store.delete("cred1", "someone-else"))
+        assertFalse(store.rename("missing", "h1", "Nope"))
+        assertFalse(store.delete("missing", "h1"))
+        assertNull(store.find("cred1", "h1")?.name)
+
+        assertTrue(store.rename("cred1", "h1", "Work laptop"))
+        assertEquals("Work laptop", store.find("cred1", "h1")?.name)
+        assertTrue(store.rename("cred1", "h1", null))
+        assertNull(store.find("cred1", "h1")?.name)
+
+        assertTrue(store.delete("cred1", "h1"))
+        assertTrue(store.findByCredentialId("cred1").isEmpty())
+        assertFalse(store.delete("cred1", "h1"))
+    }
+
+    @Test
+    fun credentialStore_updatesKeepEveryOtherField() {
+        val store = InMemoryPasskeyCredentialStore()
+        val createdAt = Instant.parse("2025-06-01T12:00:00Z")
+        store.save(
+            StoredPasskey(
+                credentialId = "cred1",
+                userHandle = "h1",
+                username = "alice",
+                publicKeyCose = "cose",
+                signatureCount = 3,
+                backupEligible = true,
+                backedUp = false,
+                transports = setOf("internal", "hybrid"),
+                name = "Phone",
+                aaguid = "ea9b8d66-4d01-1d21-3ce4-b6b48cb575d4",
+                createdAt = createdAt,
+            ),
+        )
+
+        store.recordAssertion("cred1", expectedSignatureCount = 3, signatureCount = 4, backedUp = true, usedAt = usedAt)
+        store.rename("cred1", "h1", "Pixel")
+
+        val stored = store.find("cred1", "h1")!!
+        assertEquals("alice", stored.username)
+        assertEquals("cose", stored.publicKeyCose)
+        assertEquals(4, stored.signatureCount)
+        assertTrue(stored.backupEligible)
+        assertTrue(stored.backedUp)
+        assertEquals(setOf("internal", "hybrid"), stored.transports)
+        assertEquals("Pixel", stored.name)
+        assertEquals("ea9b8d66-4d01-1d21-3ce4-b6b48cb575d4", stored.aaguid)
+        assertEquals(createdAt, stored.createdAt)
+        assertEquals(usedAt, stored.lastUsedAt)
     }
 
     @Test

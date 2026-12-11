@@ -24,6 +24,12 @@ internal expect object ApplePasskeyPlatform {
 
     /** Whether a conditional (silent) registration can be requested (iOS 18+ / macOS 15+). */
     fun supportsConditionalRegistration(): Boolean
+
+    /** Whether platform passkeys exist at all (iOS 16+ / macOS 13+). */
+    fun supportsPasskeys(): Boolean
+
+    /** Whether this platform's client offers AutoFill-assisted sign-in (iOS 16+; not macOS). */
+    fun supportsAutofill(): Boolean
 }
 
 /**

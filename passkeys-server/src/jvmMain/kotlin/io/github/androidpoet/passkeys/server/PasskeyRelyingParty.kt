@@ -16,9 +16,13 @@ import com.yubico.webauthn.data.UserIdentity
 import com.yubico.webauthn.data.UserVerificationRequirement
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.nio.ByteBuffer
 import java.security.SecureRandom
 import java.time.Clock
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.Base64
+import java.util.UUID
 
 /**
  * The server half of a passkey ceremony — a thin, explicit wrapper over Yubico's
@@ -34,10 +38,15 @@ import java.util.Base64
  * Account ownership is **your** responsibility: pass [beginRegistration] only a
  * [PasskeyUser] resolved from an authenticated session or your sign-up flow.
  *
+ * [listPasskeys], [renamePasskey] and [deletePasskey] back a "your passkeys"
+ * management screen; pass them the user handle of the signed-in account.
+ *
  * @param config the Relying Party identity, permitted origins and policies.
  * @param credentials bring-your-own credential persistence.
  * @param challenges single-use storage for pending ceremony state.
- * @param clock the time source for ceremony expiry (injectable for tests).
+ * @param clock the time source for ceremony expiry and for the
+ *   [StoredPasskey.createdAt] / [StoredPasskey.lastUsedAt] timestamps
+ *   (injectable for tests).
  */
 public class PasskeyRelyingParty(
     private val config: PasskeyServerConfig,
@@ -106,11 +115,19 @@ public class PasskeyRelyingParty(
      * the ceremony identified by [ceremonyId], persists the new credential, and
      * returns it.
      *
+     * [name] is the user's label for the passkey. It is trimmed; a blank or
+     * `null` name stores none; otherwise it must be 1–64 characters with no
+     * control characters. The credential also records the authenticator's
+     * AAGUID and the registration time.
+     *
+     * @throws IllegalArgumentException if [name] is invalid. Checked before the
+     *   ceremony is consumed, so the client may retry with a valid name.
      * @throws PasskeyVerificationException if the ceremony is unknown/expired,
      *   the response is malformed, attestation verification fails, or the
      *   credential conflicts with an existing one.
      */
-    public fun finishRegistration(ceremonyId: String, responseJson: String): StoredPasskey {
+    public fun finishRegistration(ceremonyId: String, responseJson: String, name: String? = null): StoredPasskey {
+        val label = normalizePasskeyName(name)
         val requestJson = takePending(CeremonyKind.REGISTRATION, ceremonyId)
         val stored =
             try {
@@ -136,6 +153,9 @@ public class PasskeyRelyingParty(
                         result.keyId.transports
                             .map { set -> set.map { it.id }.toSet() }
                             .orElse(emptySet()),
+                    name = label,
+                    aaguid = result.aaguid.toAaguid(),
+                    createdAt = now(),
                 )
             } catch (e: Exception) {
                 throw PasskeyVerificationException("registration verification failed", e)
@@ -212,6 +232,7 @@ public class PasskeyRelyingParty(
                 expectedSignatureCount = result.credential.signatureCount,
                 signatureCount = result.signatureCount,
                 backedUp = result.isBackedUp,
+                usedAt = now(),
             )
         if (!recorded) {
             throw PasskeyVerificationException("signature counter changed concurrently; assertion rejected")
@@ -225,6 +246,60 @@ public class PasskeyRelyingParty(
             backupEligible = result.isBackupEligible,
             backedUp = result.isBackedUp,
         )
+    }
+
+    /**
+     * The passkeys registered to the base64url [userHandle], oldest first —
+     * the data behind a "your passkeys" screen. Empty when the handle is
+     * unknown.
+     */
+    public fun listPasskeys(userHandle: String): List<StoredPasskey> {
+        val username = credentials.usernameForUserHandle(userHandle) ?: return emptyList()
+        return credentials
+            .findByUsername(username)
+            .filter { it.userHandle == userHandle }
+            .sortedWith(compareBy(nullsFirst(), StoredPasskey::createdAt).thenBy(StoredPasskey::credentialId))
+    }
+
+    /**
+     * Sets the label of [userHandle]'s passkey [credentialId] to [name], under
+     * the same rule as [finishRegistration] (a blank or `null` name clears it).
+     * Returns `false` when that user has no such passkey — unknown, or owned
+     * by another account.
+     *
+     * @throws IllegalArgumentException if [name] is invalid.
+     */
+    public fun renamePasskey(userHandle: String, credentialId: String, name: String?): Boolean =
+        credentials.rename(credentialId, userHandle, normalizePasskeyName(name))
+
+    /**
+     * Deletes [userHandle]'s passkey [credentialId]. Returns `false` when that
+     * user has no such passkey — unknown, or owned by another account.
+     *
+     * Deleting an account's last passkey is allowed; if passkeys are its only
+     * sign-in method, refuse that in your own flow first.
+     */
+    public fun deletePasskey(userHandle: String, credentialId: String): Boolean = credentials.delete(credentialId, userHandle)
+
+    /** Trimmed; blank means "no name" (`null`); otherwise 1–64 chars without control characters. */
+    private fun normalizePasskeyName(name: String?): String? {
+        val trimmed = name?.trim()
+        if (trimmed.isNullOrEmpty()) return null
+        require(trimmed.length <= MAX_PASSKEY_NAME_LENGTH) { "passkey name must be at most $MAX_PASSKEY_NAME_LENGTH characters" }
+        require(trimmed.none(Char::isISOControl)) { "passkey name must not contain control characters" }
+        return trimmed
+    }
+
+    // Stores may keep timestamps at millisecond precision (the JDBC store keeps
+    // epoch millis), so truncate once here: what a ceremony returns is exactly
+    // what a later read gives back.
+    private fun now(): Instant = clock.instant().truncatedTo(ChronoUnit.MILLIS)
+
+    /** This AAGUID as a lowercase hyphenated UUID; `null` for the all-zero "unknown" AAGUID. */
+    private fun ByteArray.toAaguid(): String? {
+        if (size() != AAGUID_BYTES || bytes.all { it == 0.toByte() }) return null
+        val buffer = ByteBuffer.wrap(bytes)
+        return UUID(buffer.long, buffer.long).toString()
     }
 
     private fun requireConsistentIdentity(username: String, handle: String) {
@@ -293,3 +368,6 @@ public class PasskeyRelyingParty(
         const val CEREMONY_ID_BYTES = 32
     }
 }
+
+private const val AAGUID_BYTES = 16
+private const val MAX_PASSKEY_NAME_LENGTH = 64

@@ -1,6 +1,8 @@
 package io.github.androidpoet.passkeys
 
 import android.app.Activity
+import android.app.KeyguardManager
+import android.content.pm.PackageManager
 import android.os.Build
 import android.view.View
 import androidx.credentials.CreatePublicKeyCredentialRequest
@@ -77,6 +79,34 @@ public class AndroidPasskeyClient : PasskeyClient {
             PasskeyPayloadMapper.authenticationResponse(credentialProvider.authenticateWithAutofill(view, requestJson))
         }
 
+    /**
+     * Passkeys need a screen lock and a credential provider: Google Password
+     * Manager (through Google Play services) or, on Android 14+, any provider
+     * the user installed. Without Play services — a de-Googled ROM — a
+     * provider may still be missing, which only a ceremony can reveal.
+     * Hybrid (QR) sign-in and security keys come from Play services.
+     */
+    override suspend fun capabilities(): PasskeyCapabilities {
+        val secure = credentialProvider.isDeviceSecure
+        val playServices = credentialProvider.hasGooglePlayServices
+        val sdk = credentialProvider.sdkInt
+        return PasskeyCapabilities(
+            passkeyPlatformAuthenticator = secure && (playServices || sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE),
+            userVerifyingPlatformAuthenticator = secure,
+            conditionalGet = sdk >= Build.VERSION_CODES.VANILLA_ICE_CREAM,
+            conditionalCreate = true,
+            hybridTransport = playServices,
+            securityKeys = playServices,
+            // Credential Manager hands the request JSON to the provider as is.
+            extensions =
+                setOf(
+                    PasskeyCapabilities.EXTENSION_PRF,
+                    PasskeyCapabilities.EXTENSION_LARGE_BLOB,
+                    PasskeyCapabilities.EXTENSION_CRED_PROPS,
+                ),
+        )
+    }
+
     private fun Throwable.toPasskeyException(): PasskeyException =
         when (this) {
             is CreateCredentialException -> toCreatePasskeyException()
@@ -101,6 +131,15 @@ internal interface AndroidCredentialProvider {
         view: View,
         requestJson: String,
     ): String
+
+    /** Whether a screen lock (PIN, pattern, password or biometric) is set. */
+    val isDeviceSecure: Boolean
+
+    /** Whether Google Play services is installed. */
+    val hasGooglePlayServices: Boolean
+
+    /** `Build.VERSION.SDK_INT`, injectable for tests. */
+    val sdkInt: Int
 }
 
 private class AndroidCredentialManagerProvider(
@@ -171,9 +210,26 @@ private class AndroidCredentialManagerProvider(
         return response.authenticationResponseJson()
     }
 
+    override val isDeviceSecure: Boolean
+        get() = activity.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+
+    override val hasGooglePlayServices: Boolean
+        get() =
+            try {
+                activity.packageManager.getApplicationInfo(GOOGLE_PLAY_SERVICES, 0).enabled
+            } catch (_: PackageManager.NameNotFoundException) {
+                false
+            }
+
+    override val sdkInt: Int
+        get() = Build.VERSION.SDK_INT
+
     private fun GetCredentialResponse.authenticationResponseJson(): String =
         (credential as? PublicKeyCredential)?.authenticationResponseJson
             ?: throw PasskeyException.Unexpected(
                 IllegalStateException("Credential Manager returned ${credential::class.qualifiedName}"),
             )
 }
+
+// Declared in this library's manifest <queries> so it is visible on Android 11+.
+private const val GOOGLE_PLAY_SERVICES = "com.google.android.gms"

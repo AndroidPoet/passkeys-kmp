@@ -30,6 +30,8 @@ kotlin {
             // The software authenticator test helper builds CBOR (COSE key /
             // attestation object); Yubico pulls cbor at runtime only.
             implementation(libs.upokecenter.cbor)
+            // In-memory database for the JDBC store tests; the stores themselves use java.sql only.
+            implementation(libs.h2)
         }
     }
 }

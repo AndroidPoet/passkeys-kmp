@@ -1,0 +1,139 @@
+public final class io/github/androidpoet/passkeys/testing/FakePasskeyClient : io/github/androidpoet/passkeys/PasskeyClient {
+	public static final field Companion Lio/github/androidpoet/passkeys/testing/FakePasskeyClient$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/github/androidpoet/passkeys/PasskeyCapabilities;)V
+	public synthetic fun <init> (Lio/github/androidpoet/passkeys/PasskeyCapabilities;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun authenticate (Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun authenticate (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun capabilities (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun create (Lio/github/androidpoet/passkeys/models/PasskeyCreationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun create (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getAuthenticateRequests ()Ljava/util/List;
+	public final fun getAuthenticateResult ()Lio/github/androidpoet/passkeys/PasskeyResult;
+	public final fun getCapabilities ()Lio/github/androidpoet/passkeys/PasskeyCapabilities;
+	public final fun getCapabilitiesRequests ()I
+	public final fun getCreateRequests ()Ljava/util/List;
+	public final fun getCreateResult ()Lio/github/androidpoet/passkeys/PasskeyResult;
+	public final fun reset ()V
+	public final fun setAuthenticateResult (Lio/github/androidpoet/passkeys/PasskeyResult;)V
+	public final fun setCapabilities (Lio/github/androidpoet/passkeys/PasskeyCapabilities;)V
+	public final fun setCreateResult (Lio/github/androidpoet/passkeys/PasskeyResult;)V
+}
+
+public final class io/github/androidpoet/passkeys/testing/FakePasskeyClient$Companion {
+	public final fun getALL_CAPABILITIES ()Lio/github/androidpoet/passkeys/PasskeyCapabilities;
+}
+
+public final class io/github/androidpoet/passkeys/testing/FakePasskeyResponses {
+	public static final field CREDENTIAL_ID Ljava/lang/String;
+	public static final field INSTANCE Lio/github/androidpoet/passkeys/testing/FakePasskeyResponses;
+	public final fun assertion (Ljava/lang/String;Ljava/lang/String;)Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationResponse;
+	public static synthetic fun assertion$default (Lio/github/androidpoet/passkeys/testing/FakePasskeyResponses;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationResponse;
+	public final fun prfOutput ([B)[B
+	public final fun registration (Ljava/lang/String;)Lio/github/androidpoet/passkeys/models/PasskeyCreationResponse;
+}
+
+public final class io/github/androidpoet/passkeys/testing/FakePasskeySignals : io/github/androidpoet/passkeys/PasskeySignals {
+	public fun <init> ()V
+	public fun allAcceptedCredentials (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun currentUserDetails (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getResult ()Lio/github/androidpoet/passkeys/PasskeyResult;
+	public final fun getSignals ()Ljava/util/List;
+	public final fun reset ()V
+	public final fun setResult (Lio/github/androidpoet/passkeys/PasskeyResult;)V
+	public fun unknownCredential (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class io/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal {
+}
+
+public final class io/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$AllAcceptedCredentials : io/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lio/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$AllAcceptedCredentials;
+	public static synthetic fun copy$default (Lio/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$AllAcceptedCredentials;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$AllAcceptedCredentials;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAcceptedCredentialIds ()Ljava/util/List;
+	public final fun getRpId ()Ljava/lang/String;
+	public final fun getUserId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$CurrentUserDetails : io/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$CurrentUserDetails;
+	public static synthetic fun copy$default (Lio/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$CurrentUserDetails;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$CurrentUserDetails;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRpId ()Ljava/lang/String;
+	public final fun getUserId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$UnknownCredential : io/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$UnknownCredential;
+	public static synthetic fun copy$default (Lio/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$UnknownCredential;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/androidpoet/passkeys/testing/FakePasskeySignals$Signal$UnknownCredential;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCredentialId ()Ljava/lang/String;
+	public final fun getRpId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/androidpoet/passkeys/testing/SoftwarePasskeyClient : io/github/androidpoet/passkeys/PasskeyClient {
+	public static final field AAGUID_BYTES I
+	public static final field CBOR_INLINE I
+	public static final field CBOR_ONE_BYTE I
+	public static final field CBOR_TWO_BYTES I
+	public static final field COORDINATE_BYTES I
+	public static final field COSE_ALG I
+	public static final field COSE_ALG_ES256 I
+	public static final field COSE_CRV I
+	public static final field COSE_CRV_P256 I
+	public static final field COSE_KTY I
+	public static final field COSE_KTY_EC2 I
+	public static final field COSE_X I
+	public static final field COSE_Y I
+	public static final field CREDENTIAL_ID_BYTES I
+	public static final field FLAG_AT I
+	public static final field FLAG_BE I
+	public static final field FLAG_BS I
+	public static final field FLAG_UP I
+	public static final field FLAG_UV I
+	public static final field MAJOR_BYTES I
+	public static final field MAJOR_MAP I
+	public static final field MAJOR_NEGATIVE I
+	public static final field MAJOR_TEXT I
+	public static final field MAJOR_UNSIGNED I
+	public static final field PRF_SECRET_BYTES I
+	public fun <init> (Ljava/lang/String;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun authenticate (Lio/github/androidpoet/passkeys/models/PasskeyAuthenticationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun authenticate (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun capabilities (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun create (Lio/github/androidpoet/passkeys/models/PasskeyCreationOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun create (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getCredentials ()Ljava/util/List;
+	public final fun reset ()V
+}
+
+public final class io/github/androidpoet/passkeys/testing/SoftwarePasskeyClient$Credential {
+	public final fun getId ()Ljava/lang/String;
+	public final fun getRpId ()Ljava/lang/String;
+	public final fun getSignCount ()I
+	public final fun getUserHandle ()Ljava/lang/String;
+	public final fun setSignCount (I)V
+}
+

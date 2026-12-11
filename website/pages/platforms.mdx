@@ -15,10 +15,10 @@ authenticator. With Compose, the UI anchor is wired up for you by `rememberPassk
 | Android (API 28+) | Fingerprint / face / PIN | `Activity` | `assetlinks.json` |
 | iOS 16+ | Face ID / Touch ID | `UIWindow` | entitlement + AASA |
 | macOS 13+ | Touch ID | `NSWindow` | entitlement + AASA |
-| JVM / Compose Desktop | Touch ID (macOS) | window handle | signed `.app` + entitlement |
+| JVM / Compose Desktop | Touch ID (macOS), Windows Hello (Windows) | window handle | macOS: signed `.app` + entitlement |
 | Browser (Wasm) | Platform / security key | — | HTTPS |
 | Windows 10 1903+ | Windows Hello / security key | `HWND` | — |
-| Linux | Roaming USB/NFC key only | — | `libfido2` + udev rules |
+| Linux | Roaming USB/NFC key only (PIN supported) | — | `libfido2` + udev rules |
 
 See [Domain Setup](/domain-setup) for `assetlinks.json`, the apple-app-site-association file,
 and the Associated Domains entitlement.
@@ -31,7 +31,11 @@ On macOS, `JvmPasskeyClient` drives the real Touch ID ceremony via a bundled nat
 `com.apple.developer.associated-domains` entitlement with an embedded provisioning profile —
 a bare `java -jar` will not launch it.
 
-On Windows/Linux (or if the native backend can't load) the JVM client fails loud. Use a
+On Windows (x64), it drives Windows Hello and security keys through a bundled
+`PasskeysWindows.dll`, the Kotlin/Native Windows client built as a JNI library. Nothing to set
+up. Pass `ComposeWindow.windowHandle` so the sheet anchors to your window.
+
+On Linux (or if the native backend can't load) the JVM client fails loud. Use a
 browser handoff instead:
 
 ```kotlin
@@ -46,13 +50,27 @@ page is served over **HTTPS** (or `localhost` during development).
 ## Windows
 
 `Windows 10 1903+` uses Windows Hello (face / fingerprint / PIN) or a roaming security key
-through the native WebAuthn API. No domain-association file is required.
+through the native WebAuthn API. No domain-association file is required. `webauthn.dll` is
+loaded on first use, so the `prf`, `largeBlob` and `credProps` extensions work wherever the
+installed version supports them; `capabilities()` reports which.
 
 ## Linux
 
 There is no platform/biometric authenticator on Linux, so `LinuxPasskeyClient` supports
 **roaming USB/NFC security keys only**, via libfido2. It requires `libfido2-dev` /
 `libfido2-devel` and udev rules granting non-root access.
+
+Keys with a PIN need a `SecurityKeyPinPrompt`; with several keys attached, a
+`SecurityKeySelector` chooses one (the first, by default):
+
+```kotlin
+LinuxPasskeyClient(
+    pinPrompt = { attemptsLeft, retry -> askUserForPin(attemptsLeft, retry) },   // null = cancel
+    keySelector = { keys -> letUserPick(keys) },
+)
+```
+
+`prf` works on keys with the `hmac-secret` extension; `largeBlob` is not supported.
 
 <Callout type="warning">
   On Linux, platform and phone/hybrid passkeys are not available and fail with a typed

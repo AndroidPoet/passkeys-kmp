@@ -8,10 +8,35 @@ public final class io/github/androidpoet/passkeys/server/InMemoryPasskeyChalleng
 
 public final class io/github/androidpoet/passkeys/server/InMemoryPasskeyCredentialStore : io/github/androidpoet/passkeys/server/PasskeyCredentialStore {
 	public fun <init> ()V
+	public fun delete (Ljava/lang/String;Ljava/lang/String;)Z
 	public fun find (Ljava/lang/String;Ljava/lang/String;)Lio/github/androidpoet/passkeys/server/StoredPasskey;
 	public fun findByCredentialId (Ljava/lang/String;)Ljava/util/List;
 	public fun findByUsername (Ljava/lang/String;)Ljava/util/List;
-	public fun recordAssertion (Ljava/lang/String;JJZ)Z
+	public fun recordAssertion (Ljava/lang/String;JJZLjava/time/Instant;)Z
+	public fun rename (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
+	public fun save (Lio/github/androidpoet/passkeys/server/StoredPasskey;)V
+	public fun userHandleForUsername (Ljava/lang/String;)Ljava/lang/String;
+	public fun usernameForUserHandle (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class io/github/androidpoet/passkeys/server/JdbcPasskeyChallengeStore : io/github/androidpoet/passkeys/server/PasskeyChallengeStore {
+	public synthetic fun <init> (Ljavax/sql/DataSource;Ljava/lang/String;JLjava/time/Clock;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljavax/sql/DataSource;Ljava/lang/String;JLjava/time/Clock;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun createTableIfMissing ()V
+	public fun put (Ljava/lang/String;Ljava/lang/String;)V
+	public fun take (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class io/github/androidpoet/passkeys/server/JdbcPasskeyCredentialStore : io/github/androidpoet/passkeys/server/PasskeyCredentialStore {
+	public fun <init> (Ljavax/sql/DataSource;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljavax/sql/DataSource;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun createTableIfMissing ()V
+	public fun delete (Ljava/lang/String;Ljava/lang/String;)Z
+	public fun find (Ljava/lang/String;Ljava/lang/String;)Lio/github/androidpoet/passkeys/server/StoredPasskey;
+	public fun findByCredentialId (Ljava/lang/String;)Ljava/util/List;
+	public fun findByUsername (Ljava/lang/String;)Ljava/util/List;
+	public fun recordAssertion (Ljava/lang/String;JJZLjava/time/Instant;)Z
+	public fun rename (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
 	public fun save (Lio/github/androidpoet/passkeys/server/StoredPasskey;)V
 	public fun userHandleForUsername (Ljava/lang/String;)Ljava/lang/String;
 	public fun usernameForUserHandle (Ljava/lang/String;)Ljava/lang/String;
@@ -40,10 +65,12 @@ public abstract interface class io/github/androidpoet/passkeys/server/PasskeyCha
 }
 
 public abstract interface class io/github/androidpoet/passkeys/server/PasskeyCredentialStore {
+	public abstract fun delete (Ljava/lang/String;Ljava/lang/String;)Z
 	public abstract fun find (Ljava/lang/String;Ljava/lang/String;)Lio/github/androidpoet/passkeys/server/StoredPasskey;
 	public abstract fun findByCredentialId (Ljava/lang/String;)Ljava/util/List;
 	public abstract fun findByUsername (Ljava/lang/String;)Ljava/util/List;
-	public abstract fun recordAssertion (Ljava/lang/String;JJZ)Z
+	public abstract fun recordAssertion (Ljava/lang/String;JJZLjava/time/Instant;)Z
+	public abstract fun rename (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
 	public abstract fun save (Lio/github/androidpoet/passkeys/server/StoredPasskey;)V
 	public abstract fun userHandleForUsername (Ljava/lang/String;)Ljava/lang/String;
 	public abstract fun usernameForUserHandle (Ljava/lang/String;)Ljava/lang/String;
@@ -66,12 +93,18 @@ public final class io/github/androidpoet/passkeys/server/PasskeyRelyingParty {
 	public final fun beginAuthentication (Ljava/lang/String;Lio/github/androidpoet/passkeys/server/PasskeyUserVerification;)Lio/github/androidpoet/passkeys/server/PasskeyCeremonyRequest;
 	public static synthetic fun beginAuthentication$default (Lio/github/androidpoet/passkeys/server/PasskeyRelyingParty;Ljava/lang/String;Lio/github/androidpoet/passkeys/server/PasskeyUserVerification;ILjava/lang/Object;)Lio/github/androidpoet/passkeys/server/PasskeyCeremonyRequest;
 	public final fun beginRegistration (Lio/github/androidpoet/passkeys/server/PasskeyUser;)Lio/github/androidpoet/passkeys/server/PasskeyCeremonyRequest;
+	public final fun deletePasskey (Ljava/lang/String;Ljava/lang/String;)Z
 	public final fun finishAuthentication (Ljava/lang/String;Ljava/lang/String;)Lio/github/androidpoet/passkeys/server/PasskeyAuthenticationOutcome;
-	public final fun finishRegistration (Ljava/lang/String;Ljava/lang/String;)Lio/github/androidpoet/passkeys/server/StoredPasskey;
+	public final fun finishRegistration (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/androidpoet/passkeys/server/StoredPasskey;
+	public static synthetic fun finishRegistration$default (Lio/github/androidpoet/passkeys/server/PasskeyRelyingParty;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/androidpoet/passkeys/server/StoredPasskey;
+	public final fun listPasskeys (Ljava/lang/String;)Ljava/util/List;
+	public final fun renamePasskey (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
 }
 
 public final class io/github/androidpoet/passkeys/server/PasskeyRoutesKt {
 	public static final fun newAccountsOnlyEnrollment (Lio/github/androidpoet/passkeys/server/PasskeyCredentialStore;)Lio/github/androidpoet/passkeys/server/PasskeyEnrollmentPolicy;
+	public static final fun passkeyManagementRoutes (Lio/ktor/server/routing/Route;Lio/github/androidpoet/passkeys/server/PasskeyRelyingParty;Lkotlin/jvm/functions/Function2;Ljava/lang/String;J)V
+	public static synthetic fun passkeyManagementRoutes$default (Lio/ktor/server/routing/Route;Lio/github/androidpoet/passkeys/server/PasskeyRelyingParty;Lkotlin/jvm/functions/Function2;Ljava/lang/String;JILjava/lang/Object;)V
 	public static final fun passkeyRoutes (Lio/ktor/server/routing/Route;Lio/github/androidpoet/passkeys/server/PasskeyRelyingParty;Lio/github/androidpoet/passkeys/server/PasskeyEnrollmentPolicy;Ljava/lang/String;J)V
 	public static synthetic fun passkeyRoutes$default (Lio/ktor/server/routing/Route;Lio/github/androidpoet/passkeys/server/PasskeyRelyingParty;Lio/github/androidpoet/passkeys/server/PasskeyEnrollmentPolicy;Ljava/lang/String;JILjava/lang/Object;)V
 }
@@ -110,11 +143,15 @@ public final class io/github/androidpoet/passkeys/server/PasskeyVerificationExce
 }
 
 public final class io/github/androidpoet/passkeys/server/StoredPasskey {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JZZLjava/util/Set;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JZZLjava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JZZLjava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JZZLjava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAaguid ()Ljava/lang/String;
 	public final fun getBackedUp ()Z
 	public final fun getBackupEligible ()Z
+	public final fun getCreatedAt ()Ljava/time/Instant;
 	public final fun getCredentialId ()Ljava/lang/String;
+	public final fun getLastUsedAt ()Ljava/time/Instant;
+	public final fun getName ()Ljava/lang/String;
 	public final fun getPublicKeyCose ()Ljava/lang/String;
 	public final fun getSignatureCount ()J
 	public final fun getTransports ()Ljava/util/Set;

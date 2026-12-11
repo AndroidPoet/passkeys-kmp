@@ -24,8 +24,9 @@ import java.util.Base64
  * The knobs model the ways a real response can deviate from the happy path:
  * [origin] (what clientDataJSON claims), [userVerified] (the UV flag),
  * [backupEligible]/[backedUp] (BE/BS flags), [signCount] (the counter the next
- * assertion reports) and [includeExtensionResults] (whether the response JSON
- * carries the `clientExtensionResults` member every W3C-shaped response has).
+ * assertion reports), [includeExtensionResults] (whether the response JSON
+ * carries the `clientExtensionResults` member every W3C-shaped response has)
+ * and [aaguid] (the 16-byte authenticator model id; all-zero means "unknown").
  */
 internal class SoftwareAuthenticator(
     private val origin: String,
@@ -33,6 +34,7 @@ internal class SoftwareAuthenticator(
     private val backupEligible: Boolean = false,
     private val backedUp: Boolean = false,
     private val includeExtensionResults: Boolean = true,
+    private val aaguid: ByteArray = ByteArray(AAGUID_LEN),
 ) {
     /** The counter the next assertion reports; set lower than a previous one to simulate a clone. */
     var signCount: Int = 1
@@ -120,7 +122,7 @@ internal class SoftwareAuthenticator(
         out.write(flags)
         out.write(byteArrayOf((signCount ushr 24).toByte(), (signCount ushr 16).toByte(), (signCount ushr 8).toByte(), signCount.toByte()))
         if (includeCredential) {
-            out.write(ByteArray(AAGUID_LEN)) // zero AAGUID
+            out.write(aaguid)
             out.write((credentialId.size ushr 8) and 0xFF)
             out.write(credentialId.size and 0xFF)
             out.write(credentialId)

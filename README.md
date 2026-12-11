@@ -30,11 +30,13 @@ authenticators on Android, iOS, macOS, Windows, Linux, browser (Wasm), and JVM/C
 ## Install
 
 ```kotlin
-implementation("io.github.androidpoet:passkeys:0.4.0")               // core SDK
-implementation("io.github.androidpoet:passkeys-compose:0.4.0")       // rememberPasskeyClient() (Compose MP)
-implementation("io.github.androidpoet:passkeys-auth-session:0.4.0")  // web / OAuth sign-in (Android, iOS)
-implementation("io.github.androidpoet:passkeys-webview:0.4.0")       // passkeys inside a WebView (Android)
-implementation("io.github.androidpoet:passkeys-server:0.4.0")        // Ktor Relying Party (JVM server)
+implementation("io.github.androidpoet:passkeys:0.5.0")               // core SDK
+implementation("io.github.androidpoet:passkeys-compose:0.5.0")       // rememberPasskeyClient() (Compose MP)
+implementation("io.github.androidpoet:passkeys-auth-session:0.5.0")  // web / OAuth sign-in (Android, iOS)
+implementation("io.github.androidpoet:passkeys-webview:0.5.0")       // passkeys inside a WebView (Android)
+implementation("io.github.androidpoet:passkeys-server:0.5.0")        // Ktor Relying Party (JVM server)
+implementation("io.github.androidpoet:passkeys-ktor:0.5.0")          // client for passkeys-server's routes
+testImplementation("io.github.androidpoet:passkeys-testing:0.5.0")   // fakes + a software authenticator
 ```
 
 ## Usage
@@ -50,6 +52,14 @@ when (val result = passkeys.create(registrationOptionsJson)) {   // or .authenti
 }
 ```
 
+Ask first what the device can do, to decide whether to offer passkeys at all:
+
+```kotlin
+val can = passkeys.capabilities()   // never fails; unknown means false
+if (can.passkeyPlatformAuthenticator) showCreatePasskeyButton()
+if (PasskeyCapabilities.EXTENSION_PRF in can.extensions) offerEndToEndEncryption()
+```
+
 ## Platforms
 
 | Platform | Authenticator | Anchor (auto via Compose) | One-time setup |
@@ -57,10 +67,10 @@ when (val result = passkeys.create(registrationOptionsJson)) {   // or .authenti
 | Android (API 28+) | Fingerprint / face / PIN | `Activity` | `assetlinks.json` |
 | iOS 16+ | Face ID / Touch ID | `UIWindow` | entitlement + AASA |
 | macOS 13+ | Touch ID | `NSWindow` | entitlement + AASA |
-| JVM / Compose Desktop | Touch ID (macOS) | window handle | signed `.app` + entitlement |
+| JVM / Compose Desktop | Touch ID (macOS), Windows Hello (Windows) | window handle | macOS: signed `.app` + entitlement |
 | Browser (Wasm) | Platform / security key | — | HTTPS |
 | Windows 10 1903+ | Windows Hello / security key | `HWND` | — |
-| Linux | Roaming USB/NFC key only | — | `libfido2` + udev rules |
+| Linux | Roaming USB/NFC key only (PIN supported) | — | `libfido2` + udev rules |
 
 Same shared `create` call, each platform's own native authenticator UI:
 
@@ -104,13 +114,17 @@ RP ID, signature, and sign-count. `rawJson` carries every field they expect. On 
 backend you can use this project's own [`passkeys-server`](#server-relying-party) module.
 
 <details>
-<summary><b>JVM / Compose Desktop — native macOS passkeys</b></summary>
+<summary><b>JVM / Compose Desktop — native macOS and Windows passkeys</b></summary>
 
 On macOS, `JvmPasskeyClient` drives the real Touch ID ceremony via a bundled native backend
 (`libPasskeysNative.dylib`, a Swift + JNI shim over AuthenticationServices). The ceremony
 **only runs from a signed `.app`** carrying the restricted `com.apple.developer.associated-domains`
-entitlement with an embedded provisioning profile — a bare `java -jar` will not launch. On
-Windows/Linux (or if the native backend can't load) the client fails loud; use browser handoff:
+entitlement with an embedded provisioning profile — a bare `java -jar` will not launch.
+
+On Windows (x64), it drives Windows Hello and security keys through a bundled
+`PasskeysWindows.dll`: the Kotlin/Native Windows client built as a JNI library. No setup.
+
+On Linux (or if the native backend can't load) the client fails loud; use browser handoff:
 
 ```kotlin
 PasskeyBrowserHandoff.open("https://your-rp.example/passkey/sign-in")
@@ -118,13 +132,29 @@ PasskeyBrowserHandoff.open("https://your-rp.example/passkey/sign-in")
 </details>
 
 <details>
-<summary><b>Apple extensions (iOS & macOS)</b></summary>
+<summary><b>Extensions: PRF, largeBlob, credProps</b></summary>
 
-- `largeBlob`: iOS 17+ / macOS 14+ — `prf`: iOS 18+ / macOS 15+ — `excludeCredentials`: iOS 17.4+ / macOS 13.5+
-- Unsupported OS versions fail with `PasskeyException.Unsupported` before any UI
+PRF derives a stable secret from a passkey, e.g. a key for end-to-end encryption. No JSON needed:
+
+```kotlin
+when (val result = passkeys.authenticate(options.withPrf(salt))) {   // same salt, same secret
+    is PasskeyResult.Success -> {
+        val key = result.value.prfOutput?.first                      // 32 bytes, stays on the device
+        sendToBackend(result.value.withoutPrfOutput().rawJson)
+    }
+    is PasskeyResult.Failure -> handle(result.error)
+}
+```
+
+- Apple: `largeBlob` iOS 17+ / macOS 14+ — `prf` iOS 18+ / macOS 15+ — `excludeCredentials` iOS 17.4+ / macOS 13.5+
+- Windows: `prf`, `largeBlob` and `credProps` when the installed `webauthn.dll` supports them
+- Linux: `prf` on security keys with `hmac-secret`; no `largeBlob`
+- JVM desktop: `prf` on macOS 15+ and as on Windows above
+- A platform that can't honour a requested extension fails with `PasskeyException.Unsupported`
+  before any UI; `capabilities().extensions` tells you up front
 - Extension outputs are preserved in `rawJson.clientExtensionResults`. **`prf.results` is
-  client-side key material** — keep it on the device and strip it from anything you log or
-  send to a server that does not need it.
+  client-side key material**: keep it on the device and strip it (`withoutPrfOutput()`) from
+  anything you log or send to a server that does not need it.
 </details>
 
 <details>
@@ -133,6 +163,15 @@ PasskeyBrowserHandoff.open("https://your-rp.example/passkey/sign-in")
 No platform/biometric authenticator, so `LinuxPasskeyClient` supports roaming USB/NFC security
 keys via libfido2. Requires `libfido2-dev` / `libfido2-devel` and udev rules granting non-root
 access. Platform and phone/hybrid passkeys fail with a typed `PasskeyException`.
+
+Keys with a PIN need a prompt; with several keys attached, choose one:
+
+```kotlin
+LinuxPasskeyClient(
+    pinPrompt = { attemptsLeft, retry -> askUserForPin(attemptsLeft, retry) },   // null = cancel
+    keySelector = { keys -> letUserPick(keys) },                                 // default: first key
+)
+```
 </details>
 
 ## More ways to sign in
@@ -239,6 +278,51 @@ it), CSRF protection and rate limiting on the routes, and — when verifying And
 registrations — listing the app's `android:apk-key-hash:<sha256>` origin alongside your web
 origin.
 
+For production storage, `JdbcPasskeyCredentialStore(dataSource)` and
+`JdbcPasskeyChallengeStore(dataSource)` work on any JDBC database (call `createTableIfMissing()`
+once, or create the tables in your migrations). For a "your passkeys" screen, mount the
+management routes behind your own session:
+
+```kotlin
+passkeyManagementRoutes(relyingParty, currentUserHandle = { call -> call.sessions.get<UserSession>()?.userHandle })
+// GET /passkeys/credentials · PATCH /passkeys/credentials/{id} {"name"} · DELETE /passkeys/credentials/{id}
+```
+
+### From the app
+
+`passkeys-ktor` talks to those routes, so the app side is one call per ceremony:
+
+```kotlin
+val server = PasskeyServer(httpClient, "https://example.com/passkeys")
+
+when (val result = server.signIn(passkeys)) {
+    is PasskeyServerResult.Success -> showHome(result.value.username)
+    is PasskeyServerResult.CeremonyFailure -> if (result.error !is PasskeyException.UserCanceled) showError()
+    is PasskeyServerResult.ServerFailure -> showError(result.message)   // result.status: HTTP code, null if unreachable
+}
+
+server.register(passkeys, username = "ada", passkeyName = "Work laptop")
+server.passkeys(); server.rename(credentialId, "Phone"); server.delete(credentialId)
+```
+
+For AutoFill, run the halves yourself: `beginSignIn()`, then `authenticateWithAutofill(pending.options)`,
+then `finishSignIn(pending, response)`.
+
+## Testing
+
+`passkeys-testing` replaces the platform in your unit tests:
+
+```kotlin
+val passkeys = FakePasskeyClient()                    // succeeds with real-shaped responses
+passkeys.authenticateResult = PasskeyResult.Failure(PasskeyException.UserCanceled())
+viewModel.signIn()
+assertEquals(1, passkeys.authenticateRequests.size)
+```
+
+On the JVM, `SoftwarePasskeyClient(origin = "https://example.com")` is a working software
+authenticator: real ES256 keys, signatures your server verifies, and PRF. Use it to test your
+backend end to end without a device.
+
 ## Sample
 
 `:sample:composeApp` is one Compose Multiplatform app — the whole UI lives in `commonMain`,
@@ -262,6 +346,16 @@ A browser demo lives in `:sample:web`.
 The sample's "Web sign-in" and WebView buttons open the demo sign-in page from the local
 server. Start it with `./gradlew :sample:server:run`; on Android also forward the port with
 `adb reverse tcp:8080 tcp:8080`.
+
+By default the app makes its own options and nothing verifies the result. To run real
+ceremonies against `:sample:server` instead, start the server with your relying party and
+origins, and build the app with `passkeysSampleServerUrl`:
+
+```sh
+PASSKEYS_RP_ID=your-domain.com PASSKEYS_ORIGINS=android:apk-key-hash:<sha256> ./gradlew :sample:server:run
+./gradlew :sample:composeApp:installDebug -PpasskeysSampleRpId=your-domain.com \
+    -PpasskeysSampleServerUrl=http://localhost:8080/passkeys    # with adb reverse tcp:8080 tcp:8080
+```
 
 ## Build & test
 

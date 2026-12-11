@@ -1,6 +1,7 @@
 package io.github.androidpoet.passkeys.server
 
 import java.time.Clock
+import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -22,6 +23,17 @@ import kotlin.time.Duration.Companion.minutes
  * @property transports the transports the authenticator advertised at
  *   registration (e.g. `internal`, `hybrid`, `usb`), echoed into future
  *   `allowCredentials` hints.
+ * @property name the user's label for this passkey (e.g. `Work laptop`), or
+ *   `null` when unnamed. Set at registration or via
+ *   [PasskeyRelyingParty.renamePasskey].
+ * @property aaguid the AAGUID of the authenticator (or passkey provider) that
+ *   created the credential, as a lowercase hyphenated UUID; `null` when the
+ *   authenticator reported the all-zero "unknown" AAGUID. Display metadata
+ *   only — never a security signal (it is not attested for consumer passkeys).
+ * @property createdAt when the passkey was registered; `null` for credentials
+ *   stored before this field existed.
+ * @property lastUsedAt when the passkey last completed a verified sign-in;
+ *   `null` until its first use.
  */
 public class StoredPasskey(
     public val credentialId: String,
@@ -32,6 +44,10 @@ public class StoredPasskey(
     public val backupEligible: Boolean = false,
     public val backedUp: Boolean = false,
     public val transports: Set<String> = emptySet(),
+    public val name: String? = null,
+    public val aaguid: String? = null,
+    public val createdAt: Instant? = null,
+    public val lastUsedAt: Instant? = null,
 )
 
 /**
@@ -67,19 +83,37 @@ public interface PasskeyCredentialStore {
 
     /**
      * Records a verified assertion: sets the signature counter to
-     * [signatureCount] and the BS flag to [backedUp], **only if** the stored
-     * counter still equals [expectedSignatureCount] (the value verification
-     * used). Returns `false` when the counter moved underneath us — a
-     * concurrent assertion — so the caller rejects this one rather than
-     * regressing the counter. Implement as a compare-and-set / conditional
-     * update in your database.
+     * [signatureCount], the BS flag to [backedUp] and
+     * [StoredPasskey.lastUsedAt] to [usedAt], **only if** the stored counter
+     * still equals [expectedSignatureCount] (the value verification used).
+     * Returns `false` when the counter moved underneath us — a concurrent
+     * assertion — so the caller rejects this one rather than regressing the
+     * counter. Implement as one compare-and-set / conditional update in your
+     * database.
      */
     public fun recordAssertion(
         credentialId: String,
         expectedSignatureCount: Long,
         signatureCount: Long,
         backedUp: Boolean,
+        usedAt: Instant,
     ): Boolean
+
+    /**
+     * Sets [StoredPasskey.name] to [name] (`null` clears it) on the credential
+     * matching both [credentialId] and [userHandle]. Returns `false`, changing
+     * nothing, when there is no such credential — including when
+     * [credentialId] belongs to another user. [PasskeyRelyingParty.renamePasskey]
+     * validates [name] before calling this.
+     */
+    public fun rename(credentialId: String, userHandle: String, name: String?): Boolean
+
+    /**
+     * Deletes the credential matching both [credentialId] and [userHandle].
+     * Returns `false`, deleting nothing, when there is no such credential —
+     * including when [credentialId] belongs to another user.
+     */
+    public fun delete(credentialId: String, userHandle: String): Boolean
 }
 
 /**
@@ -129,24 +163,55 @@ public class InMemoryPasskeyCredentialStore : PasskeyCredentialStore {
         expectedSignatureCount: Long,
         signatureCount: Long,
         backedUp: Boolean,
-    ): Boolean {
-        var updated = false
-        byCredentialId.computeIfPresent(credentialId) { _, existing ->
-            if (existing.signatureCount != expectedSignatureCount) return@computeIfPresent existing
-            updated = true
-            StoredPasskey(
-                credentialId = existing.credentialId,
-                userHandle = existing.userHandle,
-                username = existing.username,
-                publicKeyCose = existing.publicKeyCose,
-                signatureCount = signatureCount,
-                backupEligible = existing.backupEligible,
-                backedUp = backedUp,
-                transports = existing.transports,
-            )
+        usedAt: Instant,
+    ): Boolean =
+        replaceIf(credentialId, { it.signatureCount == expectedSignatureCount }) {
+            it.copy(signatureCount = signatureCount, backedUp = backedUp, lastUsedAt = usedAt)
         }
-        return updated
+
+    override fun rename(credentialId: String, userHandle: String, name: String?): Boolean =
+        replaceIf(credentialId, { it.userHandle == userHandle }) { it.copy(name = name) }
+
+    override fun delete(credentialId: String, userHandle: String): Boolean =
+        replaceIf(credentialId, { it.userHandle == userHandle }) { null }
+
+    /**
+     * Atomically swaps the credential for [replacement]'s result (removing it
+     * when that is `null`) if [condition] holds; returns whether it did.
+     */
+    private fun replaceIf(
+        credentialId: String,
+        condition: (StoredPasskey) -> Boolean,
+        replacement: (StoredPasskey) -> StoredPasskey?,
+    ): Boolean {
+        var replaced = false
+        byCredentialId.computeIfPresent(credentialId) { _, existing ->
+            if (!condition(existing)) return@computeIfPresent existing
+            replaced = true
+            replacement(existing)
+        }
+        return replaced
     }
+
+    private fun StoredPasskey.copy(
+        signatureCount: Long = this.signatureCount,
+        backedUp: Boolean = this.backedUp,
+        name: String? = this.name,
+        lastUsedAt: Instant? = this.lastUsedAt,
+    ) = StoredPasskey(
+        credentialId = credentialId,
+        userHandle = userHandle,
+        username = username,
+        publicKeyCose = publicKeyCose,
+        signatureCount = signatureCount,
+        backupEligible = backupEligible,
+        backedUp = backedUp,
+        transports = transports,
+        name = name,
+        aaguid = aaguid,
+        createdAt = createdAt,
+        lastUsedAt = lastUsedAt,
+    )
 }
 
 /**

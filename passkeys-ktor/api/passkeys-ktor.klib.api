@@ -1,0 +1,199 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, linuxX64, macosArm64, macosX64, mingwX64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <passkeys-kmp:passkeys-ktor>
+final class io.github.androidpoet.passkeys.ktor/PasskeyServer { // io.github.androidpoet.passkeys.ktor/PasskeyServer|null[0]
+    constructor <init>(io.ktor.client/HttpClient, kotlin/String) // io.github.androidpoet.passkeys.ktor/PasskeyServer.<init>|<init>(io.ktor.client.HttpClient;kotlin.String){}[0]
+
+    final suspend fun beginRegistration(kotlin/String, kotlin/String? = ...): io.github.androidpoet.passkeys.ktor/PasskeyServerResult<io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration> // io.github.androidpoet.passkeys.ktor/PasskeyServer.beginRegistration|beginRegistration(kotlin.String;kotlin.String?){}[0]
+    final suspend fun beginSignIn(kotlin/String? = ...): io.github.androidpoet.passkeys.ktor/PasskeyServerResult<io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn> // io.github.androidpoet.passkeys.ktor/PasskeyServer.beginSignIn|beginSignIn(kotlin.String?){}[0]
+    final suspend fun delete(kotlin/String): io.github.androidpoet.passkeys.ktor/PasskeyServerResult<kotlin/Unit> // io.github.androidpoet.passkeys.ktor/PasskeyServer.delete|delete(kotlin.String){}[0]
+    final suspend fun finishRegistration(io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration, io.github.androidpoet.passkeys.models/PasskeyCreationResponse, kotlin/String? = ...): io.github.androidpoet.passkeys.ktor/PasskeyServerResult<io.github.androidpoet.passkeys.ktor/RegisteredPasskey> // io.github.androidpoet.passkeys.ktor/PasskeyServer.finishRegistration|finishRegistration(io.github.androidpoet.passkeys.ktor.PendingPasskeyRegistration;io.github.androidpoet.passkeys.models.PasskeyCreationResponse;kotlin.String?){}[0]
+    final suspend fun finishSignIn(io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn, io.github.androidpoet.passkeys.models/PasskeyAuthenticationResponse): io.github.androidpoet.passkeys.ktor/PasskeyServerResult<io.github.androidpoet.passkeys.ktor/PasskeySignIn> // io.github.androidpoet.passkeys.ktor/PasskeyServer.finishSignIn|finishSignIn(io.github.androidpoet.passkeys.ktor.PendingPasskeySignIn;io.github.androidpoet.passkeys.models.PasskeyAuthenticationResponse){}[0]
+    final suspend fun passkeys(): io.github.androidpoet.passkeys.ktor/PasskeyServerResult<kotlin.collections/List<io.github.androidpoet.passkeys.ktor/ServerPasskey>> // io.github.androidpoet.passkeys.ktor/PasskeyServer.passkeys|passkeys(){}[0]
+    final suspend fun register(io.github.androidpoet.passkeys/PasskeyClient, kotlin/String, kotlin/String? = ..., kotlin/String? = ...): io.github.androidpoet.passkeys.ktor/PasskeyServerResult<io.github.androidpoet.passkeys.ktor/RegisteredPasskey> // io.github.androidpoet.passkeys.ktor/PasskeyServer.register|register(io.github.androidpoet.passkeys.PasskeyClient;kotlin.String;kotlin.String?;kotlin.String?){}[0]
+    final suspend fun rename(kotlin/String, kotlin/String?): io.github.androidpoet.passkeys.ktor/PasskeyServerResult<io.github.androidpoet.passkeys.ktor/ServerPasskey> // io.github.androidpoet.passkeys.ktor/PasskeyServer.rename|rename(kotlin.String;kotlin.String?){}[0]
+    final suspend fun signIn(io.github.androidpoet.passkeys/PasskeyClient, kotlin/String? = ...): io.github.androidpoet.passkeys.ktor/PasskeyServerResult<io.github.androidpoet.passkeys.ktor/PasskeySignIn> // io.github.androidpoet.passkeys.ktor/PasskeyServer.signIn|signIn(io.github.androidpoet.passkeys.PasskeyClient;kotlin.String?){}[0]
+}
+
+final class io.github.androidpoet.passkeys.ktor/PasskeySignIn { // io.github.androidpoet.passkeys.ktor/PasskeySignIn|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/Boolean, kotlin/Boolean, kotlin/Boolean, kotlin/String) // io.github.androidpoet.passkeys.ktor/PasskeySignIn.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.String){}[0]
+
+    final val backedUp // io.github.androidpoet.passkeys.ktor/PasskeySignIn.backedUp|{}backedUp[0]
+        final fun <get-backedUp>(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PasskeySignIn.backedUp.<get-backedUp>|<get-backedUp>(){}[0]
+    final val backupEligible // io.github.androidpoet.passkeys.ktor/PasskeySignIn.backupEligible|{}backupEligible[0]
+        final fun <get-backupEligible>(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PasskeySignIn.backupEligible.<get-backupEligible>|<get-backupEligible>(){}[0]
+    final val credentialId // io.github.androidpoet.passkeys.ktor/PasskeySignIn.credentialId|{}credentialId[0]
+        final fun <get-credentialId>(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeySignIn.credentialId.<get-credentialId>|<get-credentialId>(){}[0]
+    final val rawJson // io.github.androidpoet.passkeys.ktor/PasskeySignIn.rawJson|{}rawJson[0]
+        final fun <get-rawJson>(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeySignIn.rawJson.<get-rawJson>|<get-rawJson>(){}[0]
+    final val userHandle // io.github.androidpoet.passkeys.ktor/PasskeySignIn.userHandle|{}userHandle[0]
+        final fun <get-userHandle>(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeySignIn.userHandle.<get-userHandle>|<get-userHandle>(){}[0]
+    final val userVerified // io.github.androidpoet.passkeys.ktor/PasskeySignIn.userVerified|{}userVerified[0]
+        final fun <get-userVerified>(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PasskeySignIn.userVerified.<get-userVerified>|<get-userVerified>(){}[0]
+    final val username // io.github.androidpoet.passkeys.ktor/PasskeySignIn.username|{}username[0]
+        final fun <get-username>(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeySignIn.username.<get-username>|<get-username>(){}[0]
+
+    final fun component1(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeySignIn.component1|component1(){}[0]
+    final fun component2(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeySignIn.component2|component2(){}[0]
+    final fun component3(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeySignIn.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PasskeySignIn.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PasskeySignIn.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PasskeySignIn.component6|component6(){}[0]
+    final fun component7(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeySignIn.component7|component7(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/String = ...): io.github.androidpoet.passkeys.ktor/PasskeySignIn // io.github.androidpoet.passkeys.ktor/PasskeySignIn.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PasskeySignIn.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.ktor/PasskeySignIn.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeySignIn.toString|toString(){}[0]
+}
+
+final class io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration { // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration|null[0]
+    constructor <init>(kotlin/String, io.github.androidpoet.passkeys.models/PasskeyCreationOptions) // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.<init>|<init>(kotlin.String;io.github.androidpoet.passkeys.models.PasskeyCreationOptions){}[0]
+
+    final val ceremonyId // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.ceremonyId|{}ceremonyId[0]
+        final fun <get-ceremonyId>(): kotlin/String // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.ceremonyId.<get-ceremonyId>|<get-ceremonyId>(){}[0]
+    final val options // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.options|{}options[0]
+        final fun <get-options>(): io.github.androidpoet.passkeys.models/PasskeyCreationOptions // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.options.<get-options>|<get-options>(){}[0]
+
+    final fun component1(): kotlin/String // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.component1|component1(){}[0]
+    final fun component2(): io.github.androidpoet.passkeys.models/PasskeyCreationOptions // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., io.github.androidpoet.passkeys.models/PasskeyCreationOptions = ...): io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.copy|copy(kotlin.String;io.github.androidpoet.passkeys.models.PasskeyCreationOptions){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.androidpoet.passkeys.ktor/PendingPasskeyRegistration.toString|toString(){}[0]
+}
+
+final class io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn { // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn|null[0]
+    constructor <init>(kotlin/String, io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions) // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.<init>|<init>(kotlin.String;io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
+
+    final val ceremonyId // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.ceremonyId|{}ceremonyId[0]
+        final fun <get-ceremonyId>(): kotlin/String // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.ceremonyId.<get-ceremonyId>|<get-ceremonyId>(){}[0]
+    final val options // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.options|{}options[0]
+        final fun <get-options>(): io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.options.<get-options>|<get-options>(){}[0]
+
+    final fun component1(): kotlin/String // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.component1|component1(){}[0]
+    final fun component2(): io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., io.github.androidpoet.passkeys.models/PasskeyAuthenticationOptions = ...): io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.copy|copy(kotlin.String;io.github.androidpoet.passkeys.models.PasskeyAuthenticationOptions){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.androidpoet.passkeys.ktor/PendingPasskeySignIn.toString|toString(){}[0]
+}
+
+final class io.github.androidpoet.passkeys.ktor/RegisteredPasskey { // io.github.androidpoet.passkeys.ktor/RegisteredPasskey|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String?, kotlin/String?, kotlin/Boolean, kotlin/Boolean, kotlin/String) // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;kotlin.Boolean;kotlin.Boolean;kotlin.String){}[0]
+
+    final val aaguid // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.aaguid|{}aaguid[0]
+        final fun <get-aaguid>(): kotlin/String? // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.aaguid.<get-aaguid>|<get-aaguid>(){}[0]
+    final val backedUp // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.backedUp|{}backedUp[0]
+        final fun <get-backedUp>(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.backedUp.<get-backedUp>|<get-backedUp>(){}[0]
+    final val backupEligible // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.backupEligible|{}backupEligible[0]
+        final fun <get-backupEligible>(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.backupEligible.<get-backupEligible>|<get-backupEligible>(){}[0]
+    final val credentialId // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.credentialId|{}credentialId[0]
+        final fun <get-credentialId>(): kotlin/String // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.credentialId.<get-credentialId>|<get-credentialId>(){}[0]
+    final val name // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.name.<get-name>|<get-name>(){}[0]
+    final val rawJson // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.rawJson|{}rawJson[0]
+        final fun <get-rawJson>(): kotlin/String // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.rawJson.<get-rawJson>|<get-rawJson>(){}[0]
+    final val userHandle // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.userHandle|{}userHandle[0]
+        final fun <get-userHandle>(): kotlin/String // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.userHandle.<get-userHandle>|<get-userHandle>(){}[0]
+    final val username // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.username|{}username[0]
+        final fun <get-username>(): kotlin/String // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.username.<get-username>|<get-username>(){}[0]
+
+    final fun component1(): kotlin/String // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.component1|component1(){}[0]
+    final fun component2(): kotlin/String // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.component2|component2(){}[0]
+    final fun component3(): kotlin/String // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.component6|component6(){}[0]
+    final fun component7(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.component7|component7(){}[0]
+    final fun component8(): kotlin/String // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.component8|component8(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/String = ...): io.github.androidpoet.passkeys.ktor/RegisteredPasskey // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;kotlin.Boolean;kotlin.Boolean;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.androidpoet.passkeys.ktor/RegisteredPasskey.toString|toString(){}[0]
+}
+
+final class io.github.androidpoet.passkeys.ktor/ServerPasskey { // io.github.androidpoet.passkeys.ktor/ServerPasskey|null[0]
+    constructor <init>(kotlin/String, kotlin/String?, kotlin/String?, kotlin/String?, kotlin/String?, kotlin/Boolean, kotlin/Boolean, kotlin.collections/List<kotlin/String>) // io.github.androidpoet.passkeys.ktor/ServerPasskey.<init>|<init>(kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.Boolean;kotlin.Boolean;kotlin.collections.List<kotlin.String>){}[0]
+
+    final val aaguid // io.github.androidpoet.passkeys.ktor/ServerPasskey.aaguid|{}aaguid[0]
+        final fun <get-aaguid>(): kotlin/String? // io.github.androidpoet.passkeys.ktor/ServerPasskey.aaguid.<get-aaguid>|<get-aaguid>(){}[0]
+    final val backedUp // io.github.androidpoet.passkeys.ktor/ServerPasskey.backedUp|{}backedUp[0]
+        final fun <get-backedUp>(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/ServerPasskey.backedUp.<get-backedUp>|<get-backedUp>(){}[0]
+    final val backupEligible // io.github.androidpoet.passkeys.ktor/ServerPasskey.backupEligible|{}backupEligible[0]
+        final fun <get-backupEligible>(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/ServerPasskey.backupEligible.<get-backupEligible>|<get-backupEligible>(){}[0]
+    final val createdAt // io.github.androidpoet.passkeys.ktor/ServerPasskey.createdAt|{}createdAt[0]
+        final fun <get-createdAt>(): kotlin/String? // io.github.androidpoet.passkeys.ktor/ServerPasskey.createdAt.<get-createdAt>|<get-createdAt>(){}[0]
+    final val credentialId // io.github.androidpoet.passkeys.ktor/ServerPasskey.credentialId|{}credentialId[0]
+        final fun <get-credentialId>(): kotlin/String // io.github.androidpoet.passkeys.ktor/ServerPasskey.credentialId.<get-credentialId>|<get-credentialId>(){}[0]
+    final val lastUsedAt // io.github.androidpoet.passkeys.ktor/ServerPasskey.lastUsedAt|{}lastUsedAt[0]
+        final fun <get-lastUsedAt>(): kotlin/String? // io.github.androidpoet.passkeys.ktor/ServerPasskey.lastUsedAt.<get-lastUsedAt>|<get-lastUsedAt>(){}[0]
+    final val name // io.github.androidpoet.passkeys.ktor/ServerPasskey.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // io.github.androidpoet.passkeys.ktor/ServerPasskey.name.<get-name>|<get-name>(){}[0]
+    final val transports // io.github.androidpoet.passkeys.ktor/ServerPasskey.transports|{}transports[0]
+        final fun <get-transports>(): kotlin.collections/List<kotlin/String> // io.github.androidpoet.passkeys.ktor/ServerPasskey.transports.<get-transports>|<get-transports>(){}[0]
+
+    final fun component1(): kotlin/String // io.github.androidpoet.passkeys.ktor/ServerPasskey.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // io.github.androidpoet.passkeys.ktor/ServerPasskey.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // io.github.androidpoet.passkeys.ktor/ServerPasskey.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // io.github.androidpoet.passkeys.ktor/ServerPasskey.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // io.github.androidpoet.passkeys.ktor/ServerPasskey.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/ServerPasskey.component6|component6(){}[0]
+    final fun component7(): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/ServerPasskey.component7|component7(){}[0]
+    final fun component8(): kotlin.collections/List<kotlin/String> // io.github.androidpoet.passkeys.ktor/ServerPasskey.component8|component8(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin.collections/List<kotlin/String> = ...): io.github.androidpoet.passkeys.ktor/ServerPasskey // io.github.androidpoet.passkeys.ktor/ServerPasskey.copy|copy(kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.Boolean;kotlin.Boolean;kotlin.collections.List<kotlin.String>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/ServerPasskey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.ktor/ServerPasskey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.androidpoet.passkeys.ktor/ServerPasskey.toString|toString(){}[0]
+}
+
+sealed class <#A: out kotlin/Any?> io.github.androidpoet.passkeys.ktor/PasskeyServerResult { // io.github.androidpoet.passkeys.ktor/PasskeyServerResult|null[0]
+    final class <#A1: kotlin/Any?> Success : io.github.androidpoet.passkeys.ktor/PasskeyServerResult<#A1> { // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.Success|null[0]
+        constructor <init>(#A1) // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.Success.<init>|<init>(1:0){}[0]
+
+        final val value // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.Success.value|{}value[0]
+            final fun <get-value>(): #A1 // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.Success.value.<get-value>|<get-value>(){}[0]
+
+        final fun component1(): #A1 // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.Success.component1|component1(){}[0]
+        final fun copy(#A1 = ...): io.github.androidpoet.passkeys.ktor/PasskeyServerResult.Success<#A1> // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.Success.copy|copy(1:0){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.Success.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.Success.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.Success.toString|toString(){}[0]
+    }
+
+    final class CeremonyFailure : io.github.androidpoet.passkeys.ktor/PasskeyServerResult<kotlin/Nothing> { // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.CeremonyFailure|null[0]
+        constructor <init>(io.github.androidpoet.passkeys/PasskeyException) // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.CeremonyFailure.<init>|<init>(io.github.androidpoet.passkeys.PasskeyException){}[0]
+
+        final val error // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.CeremonyFailure.error|{}error[0]
+            final fun <get-error>(): io.github.androidpoet.passkeys/PasskeyException // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.CeremonyFailure.error.<get-error>|<get-error>(){}[0]
+
+        final fun component1(): io.github.androidpoet.passkeys/PasskeyException // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.CeremonyFailure.component1|component1(){}[0]
+        final fun copy(io.github.androidpoet.passkeys/PasskeyException = ...): io.github.androidpoet.passkeys.ktor/PasskeyServerResult.CeremonyFailure // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.CeremonyFailure.copy|copy(io.github.androidpoet.passkeys.PasskeyException){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.CeremonyFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.CeremonyFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.CeremonyFailure.toString|toString(){}[0]
+    }
+
+    final class ServerFailure : io.github.androidpoet.passkeys.ktor/PasskeyServerResult<kotlin/Nothing> { // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure|null[0]
+        constructor <init>(kotlin/Int?, kotlin/String, kotlin/Throwable? = ...) // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.<init>|<init>(kotlin.Int?;kotlin.String;kotlin.Throwable?){}[0]
+
+        final val cause // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.cause|{}cause[0]
+            final fun <get-cause>(): kotlin/Throwable? // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.cause.<get-cause>|<get-cause>(){}[0]
+        final val message // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.message|{}message[0]
+            final fun <get-message>(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.message.<get-message>|<get-message>(){}[0]
+        final val status // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.status|{}status[0]
+            final fun <get-status>(): kotlin/Int? // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.status.<get-status>|<get-status>(){}[0]
+
+        final fun component1(): kotlin/Int? // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.component1|component1(){}[0]
+        final fun component2(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.component2|component2(){}[0]
+        final fun component3(): kotlin/Throwable? // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.component3|component3(){}[0]
+        final fun copy(kotlin/Int? = ..., kotlin/String = ..., kotlin/Throwable? = ...): io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.copy|copy(kotlin.Int?;kotlin.String;kotlin.Throwable?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.androidpoet.passkeys.ktor/PasskeyServerResult.ServerFailure.toString|toString(){}[0]
+    }
+}

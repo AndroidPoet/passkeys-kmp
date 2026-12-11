@@ -12,10 +12,12 @@ import { Steps, Callout } from 'nextra/components'
 Add the core SDK, plus the Compose helper if you use Compose Multiplatform:
 
 ```kotlin
-implementation("io.github.androidpoet:passkeys:0.4.0")               // core SDK
-implementation("io.github.androidpoet:passkeys-compose:0.4.0")       // rememberPasskeyClient() (Compose MP)
-implementation("io.github.androidpoet:passkeys-auth-session:0.4.0")  // web / OAuth sign-in (Android, iOS)
-implementation("io.github.androidpoet:passkeys-webview:0.4.0")       // passkeys inside a WebView (Android)
+implementation("io.github.androidpoet:passkeys:0.5.0")               // core SDK
+implementation("io.github.androidpoet:passkeys-compose:0.5.0")       // rememberPasskeyClient() (Compose MP)
+implementation("io.github.androidpoet:passkeys-auth-session:0.5.0")  // web / OAuth sign-in (Android, iOS)
+implementation("io.github.androidpoet:passkeys-webview:0.5.0")       // passkeys inside a WebView (Android)
+implementation("io.github.androidpoet:passkeys-ktor:0.5.0")          // client for passkeys-server's routes
+testImplementation("io.github.androidpoet:passkeys-testing:0.5.0")   // fakes + a software authenticator
 ```
 
 The artifacts are published to **Maven Central** under the `io.github.androidpoet` group.

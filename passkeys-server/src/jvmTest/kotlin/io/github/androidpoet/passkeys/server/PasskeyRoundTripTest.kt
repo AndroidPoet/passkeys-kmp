@@ -1,12 +1,15 @@
 package io.github.androidpoet.passkeys.server
 
+import java.nio.ByteBuffer
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
@@ -46,9 +49,13 @@ class PasskeyRoundTripTest {
     private val userHandle = "dXNlci0xMjM"
     private val alice = PasskeyUser(userHandle, "alice", "Alice")
 
-    private fun PasskeyRelyingParty.register(authenticator: SoftwareAuthenticator, user: PasskeyUser = alice): StoredPasskey {
+    private fun PasskeyRelyingParty.register(
+        authenticator: SoftwareAuthenticator,
+        user: PasskeyUser = alice,
+        name: String? = null,
+    ): StoredPasskey {
         val registration = beginRegistration(user)
-        return finishRegistration(registration.ceremonyId, authenticator.register(registration.optionsJson))
+        return finishRegistration(registration.ceremonyId, authenticator.register(registration.optionsJson), name)
     }
 
     private fun PasskeyRelyingParty.authenticate(
@@ -175,6 +182,7 @@ class PasskeyRoundTripTest {
                     expectedSignatureCount: Long,
                     signatureCount: Long,
                     backedUp: Boolean,
+                    usedAt: Instant,
                 ): Boolean = false
             }
         val rp = relyingParty(credentialStore = racingStore)
@@ -241,5 +249,110 @@ class PasskeyRoundTripTest {
         val authenticator = SoftwareAuthenticator(origin, includeExtensionResults = false)
 
         assertFailsWith<PasskeyVerificationException> { rp.register(authenticator) }
+    }
+
+    @Test
+    fun register_withNameAndAaguid_recordsThemWithCreationTime() {
+        val rp = relyingParty()
+        // Google Password Manager's published AAGUID.
+        val aaguid = UUID.fromString("EA9B8D66-4D01-1D21-3CE4-B6B48CB575D4")
+        val aaguidBytes =
+            ByteBuffer
+                .allocate(16)
+                .putLong(aaguid.mostSignificantBits)
+                .putLong(aaguid.leastSignificantBits)
+                .array()
+
+        val stored = rp.register(SoftwareAuthenticator(origin, aaguid = aaguidBytes), name = "  Work laptop  ")
+
+        assertEquals("Work laptop", stored.name)
+        assertEquals("ea9b8d66-4d01-1d21-3ce4-b6b48cb575d4", stored.aaguid)
+        assertEquals(now, stored.createdAt)
+        assertNull(stored.lastUsedAt)
+        assertEquals(stored.aaguid, credentials.find(stored.credentialId, userHandle)?.aaguid)
+    }
+
+    @Test
+    fun register_withZeroAaguidAndNoName_storesNulls() {
+        val rp = relyingParty()
+
+        val stored = rp.register(SoftwareAuthenticator(origin), name = "   ")
+
+        assertNull(stored.name)
+        assertNull(stored.aaguid)
+    }
+
+    @Test
+    fun register_withInvalidName_isRejectedBeforeTheCeremonyIsConsumed() {
+        val rp = relyingParty()
+        val authenticator = SoftwareAuthenticator(origin)
+        val registration = rp.beginRegistration(alice)
+        val response = authenticator.register(registration.optionsJson)
+
+        assertFailsWith<IllegalArgumentException> { rp.finishRegistration(registration.ceremonyId, response, "a".repeat(65)) }
+        assertFailsWith<IllegalArgumentException> { rp.finishRegistration(registration.ceremonyId, response, "Work\u0007laptop") }
+
+        val stored = rp.finishRegistration(registration.ceremonyId, response, "a".repeat(64))
+        assertEquals(64, stored.name?.length)
+    }
+
+    @Test
+    fun authenticate_recordsLastUsedAt() {
+        val rp = relyingParty()
+        val authenticator = SoftwareAuthenticator(origin)
+        val stored = rp.register(authenticator)
+        now = now.plusSeconds(3600)
+
+        rp.authenticate(authenticator)
+
+        assertEquals(now, credentials.find(stored.credentialId, userHandle)?.lastUsedAt)
+    }
+
+    @Test
+    fun listPasskeys_returnsOnlyThatUsersPasskeysOldestFirst() {
+        val rp = relyingParty()
+        val first = rp.register(SoftwareAuthenticator(origin), name = "First")
+        now = now.plusSeconds(60)
+        val second = rp.register(SoftwareAuthenticator(origin), name = "Second")
+        // base64url("user-456")
+        val bob = PasskeyUser("dXNlci00NTY", "bob", "Bob")
+        rp.register(SoftwareAuthenticator(origin), user = bob)
+
+        val listed = rp.listPasskeys(userHandle)
+
+        assertEquals(listOf(first.credentialId, second.credentialId), listed.map { it.credentialId })
+        assertEquals(1, rp.listPasskeys(bob.handle).size)
+        assertTrue(rp.listPasskeys("dW5rbm93bg").isEmpty())
+    }
+
+    @Test
+    fun renamePasskey_trimsClearsAndValidates() {
+        val rp = relyingParty()
+        val stored = rp.register(SoftwareAuthenticator(origin), name = "Old")
+
+        assertTrue(rp.renamePasskey(userHandle, stored.credentialId, "  New name "))
+        assertEquals("New name", rp.listPasskeys(userHandle).single().name)
+        assertTrue(rp.renamePasskey(userHandle, stored.credentialId, " "))
+        assertNull(rp.listPasskeys(userHandle).single().name)
+        assertFailsWith<IllegalArgumentException> { rp.renamePasskey(userHandle, stored.credentialId, "x".repeat(65)) }
+        assertFailsWith<IllegalArgumentException> { rp.renamePasskey(userHandle, stored.credentialId, "line\nbreak") }
+        assertFalse(rp.renamePasskey(userHandle, "unknown", "Name"))
+    }
+
+    @Test
+    fun renameAndDelete_ofAnotherUsersPasskey_areRefused() {
+        val rp = relyingParty()
+        val alicePasskey = rp.register(SoftwareAuthenticator(origin), name = "Alice's phone")
+        // base64url("user-456")
+        val bobHandle = "dXNlci00NTY"
+        rp.register(SoftwareAuthenticator(origin), user = PasskeyUser(bobHandle, "bob", "Bob"))
+
+        assertFalse(rp.renamePasskey(bobHandle, alicePasskey.credentialId, "Mine now"))
+        assertFalse(rp.deletePasskey(bobHandle, alicePasskey.credentialId))
+
+        assertEquals("Alice's phone", rp.listPasskeys(userHandle).single().name)
+        assertTrue(rp.deletePasskey(userHandle, alicePasskey.credentialId))
+        assertTrue(rp.listPasskeys(userHandle).isEmpty())
+        assertEquals(1, rp.listPasskeys(bobHandle).size)
     }
 }

@@ -86,7 +86,11 @@ val buildMacNativePasskeys by tasks.registering(Exec::class) {
         nativeDir.resolve("jni_bridge.c"),
         nativeDir.resolve("build.sh"),
     )
-    outputs.dir(project.file("src/jvmMain/resources/passkeys/native"))
+    // Only the macOS directories: the Windows DLL beside them comes from :passkeys-windows-jni.
+    outputs.dirs(
+        project.file("src/jvmMain/resources/passkeys/native/darwin-aarch64"),
+        project.file("src/jvmMain/resources/passkeys/native/darwin-x86-64"),
+    )
 }
 
 if (isMac) {
